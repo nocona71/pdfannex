@@ -13,6 +13,7 @@ python3 testfiles/test_packaging.py
 python3 testfiles/test_tds_installer.py
 python3 testfiles/test_geometry.py
 python3 testfiles/test_pagination.py
+python3 testfiles/test_list_heading.py
 python3 testfiles/test_nup.py
 python3 testfiles/test_cli.py
 python3 testfiles/test_dod.py
@@ -20,7 +21,7 @@ python3 testfiles/test_ctan_release_selection.py
 python3 testfiles/test_ctan_submission_preview.py
 
 # Same suites with sources locked through the CLI and original PDFs deleted.
-for t in geometry pagination nup dod; do
+for t in geometry pagination nup dod list_heading; do
   PDFANNEX_TEST_LOCKED=1 python3 "testfiles/test_$t.py"
 done
 ./scripts/smoke-tex

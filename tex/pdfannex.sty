@@ -301,9 +301,22 @@
     \hyperlink { pdfannex.#1 } { \l__pdfannex_annexname_tl \c_space_tl #1 :~#2 }
     \dotfill~#3 \par
   }
+% The list heading is class-neutral: letter classes such as scrlttr2 define
+% no \section. Redefine \pdfannexheading to change it, for example to
+% \renewcommand \pdfannexheading [1] { \chapter* {#1} }.
+\NewDocumentCommand \pdfannexheading { m }
+  {
+    \cs_if_exist:NTF \section
+      { \section* {#1} }
+      {
+        \par \medskip
+        \noindent \textbf {#1}
+        \par \nobreak \smallskip
+      }
+  }
 \NewDocumentCommand \listofannexes { }
   {
-    \section* { \l__pdfannex_heading_tl }
+    \pdfannexheading { \l__pdfannex_heading_tl }
     \g__pdfannex_loa_tl
   }
 
