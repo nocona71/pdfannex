@@ -6,7 +6,10 @@ Publishing a GitHub Release does not trigger CTAN packaging or submission. To
 prepare or submit a release, manually run **Actions → Build and submit CTAN
 release** on `main`, selecting the published release tag. The workflow checks
 the tag against `VERSION`, runs the release checks, builds and attaches the
-versioned CTAN archive, and tests that exact archive in a clean container.
+versioned CTAN archive, the TDS archive (`pdfannex.tds.zip`) and its
+`install-texmfhome-tds.sh` installer, and tests that exact archive in a clean
+container. Run it again for an older tag to add the TDS files to that release;
+leave **Submit to CTAN** unchecked.
 
 The **Submit to CTAN** option is unchecked by default. Leave it unchecked to
 build and review the archive and announcement without uploading; this is the
