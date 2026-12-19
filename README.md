@@ -14,6 +14,10 @@ See \annexref{cv} on page \annexpageref{cv}.
 
 Run LaTeX twice to resolve references.
 
+> Status: CTAN ready, but not available on CTAN yet. `make package` builds the
+> CTAN and TDS archives; install the TDS archive into your TeX tree as
+> described in the [manual install guide](docs/manual-native-texlive-sanity-check.md).
+
 **Warning:** annex pages are scaled to fit the host sheet (aspect ratio and orientation preserved). Source pages smaller than the sheet, such as A5 in an A4 document, are enlarged; larger pages are shrunk.
  See `doc/pdfannex-doc.tex` for options.
 
@@ -44,9 +48,10 @@ It bootstraps the lock, prepares new requests after the discovery pass, and
 lets `latexmk document.tex` rerun TeX. Without that opt-in, direct engine runs
 and ordinary `latexmk` retain the explicit CLI workflow above.
 
-The CLI is a TeXLua script. TeX Live installs scripts in its scripts tree and
-normally makes commands available on `PATH`; otherwise invoke the installed
-script with `texlua` or add its scripts directory to `PATH`. Resolver scripts
+The CLI is a TeXLua script. Installing the TDS archive puts it in the TeX
+scripts tree; once the package is in TeX Live, TeX Live will also put the
+command on `PATH`. Until then invoke the installed script with `texlua` or add
+its scripts directory to `PATH`. Resolver scripts
 are discovered on `PATH` or in the TeX scripts tree.
 
 Development: `make test-fast` runs the focused core packaging and TDS-installer tests; `make check` runs the core smoke and integration tests; `make e2e` installs the core CTAN archive into a clean TEXMFHOME and tests a locked build; `make test` runs l3build; `make doc` builds the manual; and `make package` creates the core CTAN archive. CI also runs a clean-container TeX Live package-manager test that installs the core TDS package and tests local-PDF inclusion. The resolver example has its own tests and package workflow in the [separate repository](https://github.com/nocona71/pdfannex-docstore), which tests against this repository as a sibling checkout.
