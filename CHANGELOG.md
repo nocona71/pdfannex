@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.5](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.7.4...pdfannex-v0.7.5) (2026-12-19)
+
+
+### Bug Fixes
+
+* render the annex list heading without \section ([b1a8df9](https://github.com/nocona71/pdfannex/commit/b1a8df9c03ba029850b90f7dbd9c066cf9556f54))
+* render the annex list heading without \section ([998ef1c](https://github.com/nocona71/pdfannex/commit/998ef1ce86c7ad6c73760b5363a22c084158a32a))
+
 ## [0.7.4](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.7.3...pdfannex-v0.7.4) (2026-10-07)
 
 
