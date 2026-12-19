@@ -183,7 +183,11 @@ any scheme name.
 
 \verb|\pdfannexsetup{|\emph{options}\verb|}| sets defaults for later annexes.
 
-\verb|\listofannexes| prints the list of annexes.
+\verb|\listofannexes| prints the list of annexes. Its heading is class
+neutral: \verb|\section*| in classes that provide sectioning, an unnumbered
+bold heading otherwise, so the list also works in letter classes such as
+\texttt{scrlttr2}. Redefine \verb|\pdfannexheading| to change it, for example
+\verb|\renewcommand\pdfannexheading[1]{\chapter*{#1}}|.
 \verb|\annexref{label}| links to an annex.
 \verb|\annexpageref{label}| links to its first page.
 References can also be used in footnotes, headings and captions; PDF bookmarks
