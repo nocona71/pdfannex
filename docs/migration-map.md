@@ -1,5 +1,8 @@
 # Migration map: `fancy-anlagen` -> `pdfannex`
 
+> Historical planning note. The predecessor style was removed (decision 0050),
+> and the "planned" column may differ from what was built; see the manual.
+
 | Legacy | pdfannex (planned, see spec/02) | Notes |
 |---|---|---|
 | `\Anlage[pages]{file}{title}` | `\includeannex[...]{file}` with title option | Legacy hard-codes `Anlagen/`; new: configurable path |

@@ -7,7 +7,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 |---|---|---|
 | 0001 | [Spec split by topic into `spec/`](0001-spec-split-by-topic.md) | accepted |
 | 0002 | [Use `pagecommand*` for first-page work](0002-pagecommand-first-page.md) | accepted |
-| 0003 | [Legacy code lives in `legacy/`; `spec/` is the live source](0003-legacy-and-spec-layout.md) | accepted |
+| 0003 | [Legacy code lives in `legacy/`; `spec/` is the live source](0003-legacy-and-spec-layout.md) | superseded by 0050 |
 | 0004 | [Dev/CI/release infra from paperlessngx-latex](0004-dev-ci-release-infra.md) | accepted |
 | 0005 | [Devcontainer needs texlive-fonts-recommended](0005-devcontainer-fonts-recommended.md) | accepted |
 | 0006 | [`pagecommand` plus first-page flag](0006-pagecommand-with-first-page-flag.md) | accepted (supersedes 0002) |
@@ -54,3 +54,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0047 | [No overfull boxes in generated PDFs](0047-no-overfull-boxes-in-pdfs.md) | accepted |
 | 0048 | [Ship the install script with each release](0048-release-install-script.md) | partly superseded by 0049 |
 | 0049 | [Confirm inside the install script](0049-confirm-inside-install-script.md) | accepted |
+| 0050 | [Remove the predecessor style and spike scripts](0050-remove-legacy-and-spike.md) | accepted |
