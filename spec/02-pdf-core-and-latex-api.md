@@ -145,7 +145,7 @@ External source support MUST NOT introduce source-specific public commands into 
 
 # Required Annex Options
 
-v0.1 should keep the option surface deliberately small.
+Keep the option surface deliberately small.
 
 Required:
 
@@ -158,19 +158,14 @@ page-style
 frame
 bookmark
 list
-```
-
-Potentially:
-
-```text
-scale
+nup
 margin
 footer-space
 ```
 
-when required by the geometry implementation.
+`nup` places several source pages on one sheet (decision 0012).
 
-Do not expose low-level `pdfpages` configuration wholesale in v0.1.
+Do not expose low-level `pdfpages` configuration wholesale .
 
 A controlled escape hatch may be considered later.
 

@@ -120,7 +120,7 @@ reference resolver and a starting point for your own.
 ## More information
 
 - [Releases](https://github.com/nocona71/pdfannex/releases)
-- [Specification](spec/index.md) (v0.1 baseline contract)
+- [Specification](spec/index.md)
 
 ## Contributing
 

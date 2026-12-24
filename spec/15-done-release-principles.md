@@ -51,7 +51,7 @@ Expected:
 - proportional page fitting;
 - no footer/source overlap;
 - correct first-page tracking;
-- aux-based List of Annexes (decision 0007);
+- List of Annexes;
 - working references;
 - unique hyperlink targets;
 - clean bookmarks;
@@ -109,7 +109,7 @@ Failure to resolve the required source must fail the build.
 
 ## Core CTAN package
 
-Required for v0.1:
+Required:
 
 - local PDF workflow works;
 - `pdfpages` integration works;
@@ -132,7 +132,6 @@ Before its interfaces are treated as stable:
 - generic resolver-result validation works;
 - transactional locking works;
 - locked rebuild performs zero resolver calls;
-- MCP bridge spike has been evaluated;
 - at least one real source system has validated the abstraction.
 
 ---
@@ -159,15 +158,13 @@ Before its interfaces are treated as stable:
 
 > **`describe`, `resolve`, and optionally `status` map directly to resolver implementation capabilities.**
 
-> **A resolver may use MCP, REST, SDKs, CLIs, databases, or any combination internally.**
+> **A resolver may use REST, SDKs, CLIs, databases, or any combination internally.**
 
 > **Backend composition is private resolver implementation detail.**
 
 > **A successful `resolve` result asserts that the returned artifact represents the returned resolved source.**
 
 > **The `pdfannex` CLI validates protocol and artifact properties generically, not provider semantics.**
-
-> **MCP should be reused when useful, but must not become a core dependency.**
 
 > **Human search discovers resources; human-readable names are not stable identities.**
 

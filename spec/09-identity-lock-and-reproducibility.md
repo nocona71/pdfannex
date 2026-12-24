@@ -97,7 +97,7 @@ Objects are immutable.
 
 The lock stores hashes, not absolute physical paths.
 
-Do not implement global/hybrid storage in v0.1.
+Do not implement global/hybrid storage.
 
 ---
 
@@ -288,7 +288,7 @@ There is no required public:
 pdfannex build
 ```
 
-command in v0.1.
+command.
 
 ---
 
@@ -299,7 +299,6 @@ command in v0.1.
 - TeX invocation;
 - dependency convergence;
 - `.aux` reruns;
-- `.loa` reruns;
 - final document convergence.
 
 The project should supply reusable `latexmk` integration for external-source preparation.
@@ -334,7 +333,7 @@ source error. Updates remain explicit through `pdfannex update`.
 
 `latexmk` custom dependencies are configured through its RC mechanism.
 
-Therefore the v0.1 requirement is:
+Therefore the requirement is:
 
 > After one-time integration enablement, the normal build command MUST remain `latexmk document.tex`.
 

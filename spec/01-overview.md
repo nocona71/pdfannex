@@ -1,12 +1,12 @@
-# `pdfannex` v0.1 — Implementation Specification
+# `pdfannex` — Specification
 
 ## Status
 
-This document defines the v0.1 implementation contract for the **`pdfannex` project**, with primary emphasis on the **`pdfannex` CTAN package** and its runtime implementation **`pdfannex.sty`**.
+This document describes the behavior and contracts of the **`pdfannex` project**, with primary emphasis on the **`pdfannex` CTAN package** and its runtime implementation **`pdfannex.sty`**.
 
 The package must be useful independently of all external-source infrastructure.
 
-The core v0.1 user story is:
+The core user story is:
 
 ```latex
 \usepackage{pdfannex}
@@ -22,7 +22,7 @@ The core v0.1 user story is:
 
 built using ordinary LaTeX tooling.
 
-External source resolution, immutable artifact management, resolver adapters, MCP integration and related tooling are architecturally supported but must not increase the bootstrap burden of this basic use case.
+External source resolution, immutable artifact management, resolver adapters, and related tooling are architecturally supported but must not increase the bootstrap burden of this basic use case.
 
 The guiding principle is:
 
@@ -34,7 +34,7 @@ The guiding principle is:
 
 The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** describe implementation requirements.
 
-Anything not explicitly required for v0.1 is out of scope unless necessary to implement a required feature correctly.
+Anything not described here is out of scope unless necessary to implement a described feature correctly.
 
 The implementation should favor, in order:
 
@@ -97,7 +97,6 @@ Examples:
 - Zotero;
 - Nextcloud;
 - REST API;
-- MCP server;
 - external CLI;
 - database;
 - conversion pipeline.
@@ -165,22 +164,13 @@ resolver
 external source integration
 ```
 
-```text
-LEVEL 3 — OUT OF SCOPE
-
-richer resource providers
-search / browse / metadata / virtual mounts
-      ↓
-other consumers such as Obsidian
-```
-
 Higher levels MUST NOT be prerequisites for lower levels.
 
 ---
 
-# v0.1 Primary Scope
+# Primary Scope
 
-The primary v0.1 deliverable is **`pdfannex.sty`**.
+The primary deliverable is **`pdfannex.sty`**.
 
 It MUST provide:
 
@@ -206,7 +196,6 @@ The package MUST work for local PDFs without:
 - `pdfannex.lock`;
 - `.pdfannex/`;
 - resolver adapters;
-- MCP;
 - network access;
 - shell escape;
 - Python;
