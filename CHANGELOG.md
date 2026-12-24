@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.8.0...pdfannex-v0.8.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* include unusual file names or refuse them clearly ([#71](https://github.com/nocona71/pdfannex/issues/71)) ([473beb9](https://github.com/nocona71/pdfannex/commit/473beb903ff19c694e43b3febdf5ac2d24047f26))
+* treat the project directory as untrusted in the CLI ([#69](https://github.com/nocona71/pdfannex/issues/69)) ([60042c2](https://github.com/nocona71/pdfannex/commit/60042c287ffed2d4b9f77b3374bab3ae4fe501bd))
+
 ## [0.8.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.7.5...pdfannex-v0.8.0) (2026-12-24)
 
 
