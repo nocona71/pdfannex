@@ -100,22 +100,6 @@ macro-valued `layout`/`pagination` now errors where it previously fell through
 to the default, and a bad value set once via `\pdfannexsetup` is reported once
 per annex rather than once per document.
 
-**All four were closed on 24 December 2026.** They are kept below as written,
-each with its resolution, because the audit is the record CTAN's second
-condition asks for.
-
-- **1** — documented in the manual's command reference. Renaming was rejected:
-  the CLI writes this macro into `.pdfannex/resolved.tex`, so it is a real
-  interface between the two halves, and renaming would break files generated
-  by older CLI versions.
-- **2 and 3** — now an error naming the offending value, raised at the
-  `\includeannex` that uses it. Checked at point of use rather than in the key
-  setter, so `\pdfannexsetup` may still carry a value this release does not
-  know in a document that never uses it. Covered by the `annex-bad-values`
-  test on pdfTeX, LuaTeX and XeTeX.
-- **4** — added to the CLI's `USAGE` text and to a new OPTIONS section in
-  `doc/pdfannex.1`.
-
 1. **`\PdfAnnexProvideResolvedArtifact` is public but undocumented.**
    It is defined with `\NewDocumentCommand` and a capitalised name, which by
    LaTeX3 convention marks it as part of the public interface, yet the manual

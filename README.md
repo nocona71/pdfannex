@@ -17,7 +17,7 @@ Unpack the release archive into your user TeX tree yourself:
 
 ```bash
 curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
-# Verify the download. Releases before v0.8.1 publish no SHA256SUMS; a release
+# Verify the download. Releases before v0.9.0 publish no SHA256SUMS; a release
 # that has one must verify, and a mismatch must stop you.
 if curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS 2>/dev/null
 then sha256sum -c SHA256SUMS --ignore-missing || { echo "CHECKSUM MISMATCH - do not install"; false; }
@@ -59,7 +59,7 @@ installation prints "no recorded installation", which is expected.
 The script also adds the `pdfannex` command to `~/.local/bin`; put that
 directory on your `PATH` if it is not there already. To uninstall (also delete
 `~/.local/bin/pdfannex`), or to install a CI build, see the
-[manual install guide](https://github.com/nocona71/pdfannex/blob/main/docs/manual-native-texlive-sanity-check.md).
+[manual install guide](docs/manual-native-texlive-sanity-check.md).
 
 The install script does not overwrite or remove manually unpacked files, so
 remove them before switching to it.
@@ -106,7 +106,7 @@ Keep `pdfannex.lock` and `.pdfannex/` with your project. Afterwards,
 `pdfannex verify document.tex` checks the stored copies.
 
 To have `latexmk` run these steps for you, see the
-[latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
+[latexmk integration guide](docs/latexmk-integration.md).
 
 Sources other than plain files need a resolver, a TeXLua script named
 `pdfannex-resolver-SCHEME` on `PATH` or in the TeX scripts tree.
@@ -146,7 +146,7 @@ pdfannex is written with AI assistance. Every release is reviewed by the
 maintainer before it is tagged, the package is tested against pdfLaTeX,
 LuaLaTeX and XeLaTeX, and the documentation is checked against the implemented
 behaviour — the current audit is in
-[docs/doc-audit-2026-12.md](https://github.com/nocona71/pdfannex/blob/main/docs/doc-audit-2026-12.md).
+[docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md).
 
 Release artifacts are published with a `SHA256SUMS` file so you can verify what
 you downloaded. The package is not on CTAN; it was submitted once and the
