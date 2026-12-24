@@ -92,11 +92,23 @@ jobs:
           if [[ -f scripts/install-latest.sh ]]; then
             extra+=(scripts/install-latest.sh)
           fi
+          # SHA256SUMS lists bare basenames, so a user who downloads the assets
+          # into one directory can run `sha256sum -c SHA256SUMS`.
+          assets=(
+            "${extra[@]}"
+            "build/pdfannex-ctan-v${VERSION}.zip"
+            build/distrib/tds/pdfannex.tds.zip
+            build/distrib/tds/install-texmfhome-tds.sh
+          )
+          : > build/SHA256SUMS
+          for f in "${assets[@]}"; do
+            ( cd "$(dirname "$f")" && sha256sum "$(basename "$f")" ) >> build/SHA256SUMS
+          done
+          cat build/SHA256SUMS
+
           gh release upload "$RELEASE_TAG" \
-            "${extra[@]}" \
-            "build/pdfannex-ctan-v${VERSION}.zip" \
-            build/distrib/tds/pdfannex.tds.zip \
-            build/distrib/tds/install-texmfhome-tds.sh \
+            "${assets[@]}" \
+            build/SHA256SUMS \
             --clobber
 
       - name: Upload CTAN archive for E2E and reviewed submission
