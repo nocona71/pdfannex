@@ -20,7 +20,6 @@ specification remains the baseline contract.
 
 ## Conventions
 - Markdown, English (en-US), fenced code blocks tagged with language (`latex`, `json`, `bash`).
-- LaTeX code: `legacy/fancy-anlagen.sty` is the legacy predecessor style, useful as reference only.
 
 ## Repository hygiene
 - Track only source, tests, documentation, and intentional fixtures. Keep generated PDFs, archives, TeX auxiliary files, caches, and temporary logs out of version control unless explicitly required.

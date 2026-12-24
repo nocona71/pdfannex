@@ -1,5 +1,8 @@
 # Phase A feasibility spike
 
+> Historical. The `spike/` scripts named here were removed (decision 0050) and
+> remain in the git history.
+
 Script: `spike/t.tex` (annexes of 3 and 1 pages after one body page).
 
 | Question | Result (pdfLaTeX, LuaLaTeX, XeLaTeX identical) |
