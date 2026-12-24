@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{verbatim}
+\setlength{\emergencystretch}{3em}
 
 \title{The \texttt{pdfannex} package}
 \author{\href{https://github.com/nocona71}{Toni Incog}}
@@ -190,7 +191,7 @@ Loads the package and its required PDF inclusion, hyperlink and bookmark
 support.
 
 \item[\texttt{\textbackslash pdfannexsetup\{options\}}]
-Sets document-wide defaults for later \verb|\includeannex| calls.
+Sets document-wide defaults for all later annexes.
 Local options on an inclusion override these defaults.
 
 \item[\texttt{\textbackslash includeannex}]
@@ -213,8 +214,10 @@ Prints linked annex titles and first
 pages under a class-neutral
 heading: \verb|\section*| in classes that provide sectioning, an unnumbered
 bold heading otherwise, so the list also works in letter classes such as
-\texttt{scrlttr2}. Redefine \verb|\pdfannexheading| to change it, for example
-\verb|\renewcommand\pdfannexheading[1]{\chapter*{#1}}|.
+\texttt{scrlttr2}. Redefine \verb|\pdfannexheading| to change it, for example:
+\begin{verbatim}
+\renewcommand\pdfannexheading[1]{\chapter*{#1}}
+\end{verbatim}
 Entries are accumulated in the \texttt{.aux} file, so run \LaTeX{} twice
 after annex changes.
 

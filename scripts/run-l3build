@@ -24,6 +24,11 @@ done
   l3build "$target"
 )
 
+if grep -A3 -E '^Overfull \\[hv]box' "$project/build/doc/pdfannex-doc.log"; then
+  echo "run-l3build: the manual has content overflowing the page area" >&2
+  exit 1
+fi
+
 if [[ "$target" == doc ]]; then
   mkdir -p "$root/build/doc"
   cp -f "$project/doc/pdfannex-doc.pdf" \
