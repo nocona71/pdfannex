@@ -3,38 +3,11 @@ Don't change this file in any respect.
 ! Package pdfannex Error: Unknown layout 'footersafe'.
 For immediate help type H <return>.
  ...                                              
-l. ......yout,layout=footersafe]{a1.pdf}{Bad layout}
+l. ......out,layout=footersafe]{a1.pdf}{Bad layout}
 Known layouts are fullpage, footer-safe and framed.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-[1
-]
 ! Package pdfannex Error: Unknown pagination 'continous'.
 For immediate help type H <return>.
  ...                                              
 l. ......ination=continous]{a1.pdf}{Bad pagination}
 Known values are inherit and continue.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-[2
-] (annex-bad-values.aux)
+(annex-bad-values.aux)
