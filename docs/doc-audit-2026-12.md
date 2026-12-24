@@ -76,6 +76,22 @@ exercised in a compiling document.
 Four, none of which is a documented promise the package fails to keep. No row
 came out as "documented but absent".
 
+**All four were closed on 24 December 2026.** They are kept below as written,
+each with its resolution, because the audit is the record CTAN's second
+condition asks for.
+
+- **1** — documented in the manual's command reference. Renaming was rejected:
+  the CLI writes this macro into `.pdfannex/resolved.tex`, so it is a real
+  interface between the two halves, and renaming would break files generated
+  by older CLI versions.
+- **2 and 3** — now an error naming the offending value, raised at the
+  `\includeannex` that uses it. Checked at point of use rather than in the key
+  setter, so `\pdfannexsetup` may still carry a value this release does not
+  know in a document that never uses it. Covered by the `annex-bad-values`
+  test on pdfTeX, LuaTeX and XeTeX.
+- **4** — added to the CLI's `USAGE` text and to a new OPTIONS section in
+  `doc/pdfannex.1`.
+
 1. **`\PdfAnnexProvideResolvedArtifact` is public but undocumented.**
    It is defined with `\NewDocumentCommand` and a capitalised name, which by
    LaTeX3 convention marks it as part of the public interface, yet the manual
@@ -105,7 +121,10 @@ came out as "documented but absent".
 
 ## Verdict on CTAN condition 2
 
-The documentation describes no behaviour the package lacks. The gaps run the
-other way: one public macro and three CLI flags are implemented without being
-documented, and two options accept values they silently ignore. Findings 1 and 2
-should be closed before a re-submission; 3 and 4 are tidying.
+The documentation describes no behaviour the package lacks. The gaps ran the
+other way: one public macro and three CLI flags implemented without being
+documented, and two options accepting values they silently ignored.
+
+All four are now closed, so condition 2 is met as far as this audit can
+establish it. Re-run the audit before any future CTAN submission, against
+whatever the package does then.

@@ -70,7 +70,11 @@ commands:
             when everything is locked); regenerate the resolution map
   update    explicitly re-resolve all requested sources and advance the lock
   status    report whether locked sources changed upstream (read-only)
-  verify    check lock, artifact store and resolution map locally]]
+  verify    check lock, artifact store and resolution map locally
+
+options:
+  --help, -h  print this and exit
+  --version   print the version and exit]]
 
 ---------------------------------------------------------------- project state
 -- Returns a list of { raw = <source as written>, uri = <normalized source> }.

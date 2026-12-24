@@ -7,10 +7,22 @@ pdfannex \- prepare and verify reproducible PDF annex inputs
 [
 .I document.tex
 ]
+.br
+.B pdfannex
+.RB [ \-\-help | \-h | \-\-version ]
 .SH DESCRIPTION
 .B pdfannex
 records requested annex sources, resolves external sources, and stores their
 PDF bytes by SHA-256 so later builds can use the same inputs.
+.SH OPTIONS
+.TP
+.B \-\-help, \-h
+Print a usage summary and exit 0. The same summary is printed when
+.B pdfannex
+is run with no arguments, but the exit status is then 1.
+.TP
+.B \-\-version
+Print the version and exit.
 .SH COMMANDS
 .TP
 .B init
