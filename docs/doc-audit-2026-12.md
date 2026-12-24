@@ -1,6 +1,8 @@
 # Documentation versus behaviour audit
 
-24 December 2026. Audited against `main` at the commit this file is added in.
+24 December 2026. Audited against the package as it stood at commit `fe59781`
+on branch `marketing/maintainer-identity`. The closures recorded below were
+made after the audit, on that same branch.
 
 Scope: every public macro and option in `tex/pdfannex.sty`, every CLI
 subcommand and flag in `cli/pdfannex`, checked against `doc/pdfannex-doc.tex`
@@ -15,8 +17,9 @@ maintainer: whether the documentation matches the promised functionality.
 - Implemented interface extracted from `tex/pdfannex.sty` (`\NewDocumentCommand`
   definitions and the `\keys_define:nn { pdfannex }` block) and from `cli/pdfannex`
   (the `USAGE` string and the command dispatch at the end of the file).
-- `make test` (l3build): 3 of 3 test suites pass — `annex-basic`,
-  `annex-contexts`, `annex-refs`.
+- `make test` (l3build) at the time of the audit: 3 of 3 test suites passed —
+  `annex-basic`, `annex-contexts`, `annex-refs`. The fix for findings 2 and 3
+  adds a fourth, `annex-bad-values`, so the suite is now 4 of 4.
 - `make doc`: the manual builds, 9 pages.
 - Every row marked `matches` below was then demonstrated by a document that
   compiles and produces the documented result; the outline was read with
@@ -76,6 +79,27 @@ exercised in a compiling document.
 Four, none of which is a documented promise the package fails to keep. No row
 came out as "documented but absent".
 
+**All four were closed on 24 December 2026**, on this branch. They are kept
+below as written, each with its resolution, because the audit is the record
+CTAN's second condition asks for.
+
+- **1** — documented in the manual's command reference. Renaming was rejected:
+  the CLI writes this macro into `.pdfannex/resolved.tex`, so it is a real
+  interface between the two halves, and renaming would break files generated
+  by older CLI versions.
+- **2 and 3** — now an error naming the offending value, raised at the
+  `\includeannex` that uses it. Checked at point of use rather than in the key
+  setter, so `\pdfannexsetup` may still carry a value this release does not
+  know in a document that never uses it. Covered by the `annex-bad-values`
+  test on pdfTeX, LuaTeX and XeTeX.
+- **4** — added to the CLI's `USAGE` text, to a new OPTIONS section in
+  `doc/pdfannex.1`, and to the manual's CLI section.
+
+Known gaps in the fix for 2 and 3, left deliberately: an empty or
+macro-valued `layout`/`pagination` now errors where it previously fell through
+to the default, and a bad value set once via `\pdfannexsetup` is reported once
+per annex rather than once per document.
+
 **All four were closed on 24 December 2026.** They are kept below as written,
 each with its resolution, because the audit is the record CTAN's second
 condition asks for.
@@ -127,4 +151,5 @@ documented, and two options accepting values they silently ignored.
 
 All four are now closed, so condition 2 is met as far as this audit can
 establish it. Re-run the audit before any future CTAN submission, against
-whatever the package does then.
+whatever the package does then: this one covers the LaTeX package and the
+CLI's documented interface, and it was not a security review.
