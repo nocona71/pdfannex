@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{verbatim}
+\setlength{\emergencystretch}{3em}
 
 \title{The \texttt{pdfannex} package}
 \author{\href{https://github.com/nocona71}{Toni Incog}}
@@ -27,7 +28,8 @@ annexes and a label usable in cross references. It works with pdfLaTeX,
 LuaLaTeX and XeLaTeX and does not depend on the document class.
 
 Annex numbers and pages are stored in the \texttt{.aux} file, so run \LaTeX{}
-twice; references show \texttt{??} on the first run.
+twice after changing annexes or labels. The first pass writes the data; the
+second pass resolves annex numbers and page references.
 
 \section{Why \texttt{pdfannex}?}
 
@@ -89,7 +91,7 @@ The path is a normal LaTeX argument, so escape TeX-special characters as usual.
 Local paths are preserved literally, including percent sequences; for example:
 
 \begin{verbatim}
-\includeannex{scans/Steuerbescheid 2025 Ü.pdf}{Tax assessment}
+\includeannex{scans/Tax-assessment-2025.pdf}{Tax assessment}
 \includeannex{scans/literal\%41\_draft.pdf}{Draft}
 \end{verbatim}
 
@@ -181,17 +183,68 @@ The optional command-line tool finds the resolver program; the package accepts
 any scheme name.
 
 
-\verb|\pdfannexsetup{|\emph{options}\verb|}| sets defaults for later annexes.
+\section{Command reference}
 
-\verb|\listofannexes| prints the list of annexes. Its heading is class
-neutral: \verb|\section*| in classes that provide sectioning, an unnumbered
+\begin{description}
+\item[\texttt{\textbackslash usepackage\{pdfannex\}}]
+Loads the package and its required PDF inclusion, hyperlink and bookmark
+support.
+
+\item[\texttt{\textbackslash pdfannexsetup\{options\}}]
+Sets document-wide defaults for all later annexes.
+Local options on an inclusion override these defaults.
+
+\item[\texttt{\textbackslash includeannex}]
+Syntax: \texttt{[options]\{file\}\{title\}}. Includes \emph{file} as one annex
+with the given \emph{title}. It creates the
+next \verb|\theannex| counter value, the optional anchor and label, the optional
+list entry and bookmark, and the requested PDF pages. Without \texttt{pages},
+all pages are included.
+
+\item[\texttt{\textbackslash NewAnnexSource}]
+Syntax: \texttt{\{\textbackslash command\}\{scheme\}}. Defines a resolver-backed
+command with the selected command name. The generated command accepts
+optional annex options, an identifier and a title. It is equivalent to
+\verb|\includeannex| using a \texttt{pdfannex://scheme/identifier} source.
+The scheme name may be chosen freely; the optional CLI selects the matching
+\texttt{pdfannex-resolver-\emph{scheme}} executable.
+
+\item[\texttt{\textbackslash listofannexes}]
+Prints linked annex titles and first
+pages under a class-neutral
+heading: \verb|\section*| in classes that provide sectioning, an unnumbered
 bold heading otherwise, so the list also works in letter classes such as
-\texttt{scrlttr2}. Redefine \verb|\pdfannexheading| to change it, for example
-\verb|\renewcommand\pdfannexheading[1]{\chapter*{#1}}|.
-\verb|\annexref{label}| links to an annex.
-\verb|\annexpageref{label}| links to its first page.
-References can also be used in footnotes, headings and captions; PDF bookmarks
-contain plain-text references.
+\texttt{scrlttr2}. Redefine \verb|\pdfannexheading| to change it, for example:
+\begin{verbatim}
+\renewcommand\pdfannexheading[1]{\chapter*{#1}}
+\end{verbatim}
+Entries are accumulated in the \texttt{.aux} file, so run \LaTeX{} twice
+after annex changes.
+
+\item[\texttt{\textbackslash annexref\{label\}}]
+Produces a linked annex name and number, such as ``Annex 2''. The label is
+the value of the \texttt{label} option.
+
+\item[\texttt{\textbackslash annexpageref\{label\}}]
+Produces a linked first-page number for the labeled annex. With
+\texttt{nup}, this is the first output sheet rather than the first source
+page.
+
+\item[\texttt{\textbackslash annexlink\{label\}\{text\}}]
+Links arbitrary text to the first page of the labeled annex. Unlike
+\verb|\annexref|, it does not add or print the annex name or number.
+
+\item[\texttt{\textbackslash theannex}]
+The expandable number format of the current annex counter. It can be
+redefined with \verb|\renewcommand{\theannex}{...}|, for example
+\verb|\renewcommand{\theannex}{\Roman{annex}}|.
+\end{description}
+
+Annex labels are semantic names, not annex numbers: moving an annex changes
+its number but not the result of \verb|\annexref| or
+\verb|\annexpageref| for that label. References can be used in footnotes,
+headings and captions. PDF bookmarks disable TeX markup and contain plain-text
+annex names and titles.
 
 \section{Reproducible inputs}
 
@@ -201,12 +254,35 @@ it requires \texttt{texlua} (provided by TeX Live).
 
 \begin{verbatim}
 pdfannex init
-pdflatex document.tex
 pdfannex prepare document.tex
 pdfannex status document.tex
 pdfannex update document.tex
 pdfannex verify document.tex
 \end{verbatim}
+
+\begin{description}
+\item[\texttt{pdfannex init}]
+Creates an empty \texttt{pdfannex.lock} in the current project and opts the
+package into recording source requests. It takes no project argument.
+
+\item[\texttt{pdfannex prepare document.tex}]
+Processes currently recorded source requests. New resolver-backed sources are
+resolved and locked; already valid locked sources are reused without
+resolver calls. It regenerates \texttt{.pdfannex/resolved.tex}.
+
+\item[\texttt{pdfannex status document.tex}]
+Asks resolvers, when supported, whether locked mutable sources differ upstream.
+It reports states such as up-to-date, update-available, unknown or error and
+does not change the lock.
+
+\item[\texttt{pdfannex update document.tex}]
+Explicitly re-resolves all requested sources and replaces the lock only after
+the complete update succeeds. Use this to advance mutable sources intentionally.
+
+\item[\texttt{pdfannex verify document.tex}]
+Checks the lock schema, artifact files and hashes, PDF plausibility, and
+generated resolution state locally. It does not contact resolvers or networks.
+\end{description}
 
 For the explicit CLI workflow, run \texttt{init} once in the project
 directory. This creates \texttt{pdfannex.lock}, which opts in to recording

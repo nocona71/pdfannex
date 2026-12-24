@@ -110,6 +110,22 @@ active characters or non-default catcodes.
 
 ---
 
+## References and custom link text
+
+The package MUST provide:
+
+```latex
+\annexref{<label>}
+\annexpageref{<label>}
+\annexlink{<label>}{<text>}
+```
+
+`\annexref` prints the annex name and number. `\annexpageref` prints the linked
+first-page number. `\annexlink` links arbitrary `<text>` to the annex target
+without adding the annex number or page number.
+
+---
+
 ## External source inclusion
 
 When external source support is enabled, the same semantic annex pipeline is used:

@@ -338,13 +338,21 @@
     \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} }
       { \l__pdfannex_annexname_tl \c_space_tl \__pdfannex_ref_num:n {#1} }
   }
+\NewDocumentCommand \annexlink { m m }
+  {
+    \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} } { #2 }
+  }
 \NewDocumentCommand \annexpageref { m }
-  { \__pdfannex_ref_page:n {#1} }
+  {
+    \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} }
+      { \__pdfannex_ref_page:n {#1} }
+  }
 
 \pdfstringdefDisableCommands
   {
     \def\annexref#1
       { \l__pdfannex_annexname_tl \c_space_tl \__pdfannex_ref_num:n {#1} }
+    \def\annexlink#1#2 { #2 }
     \def\annexpageref#1 { \__pdfannex_ref_page:n {#1} }
   }
 

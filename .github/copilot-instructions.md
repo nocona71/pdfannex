@@ -26,6 +26,11 @@ specification remains the baseline contract.
 - Track only source, tests, documentation, and intentional fixtures. Keep generated PDFs, archives, TeX auxiliary files, caches, and temporary logs out of version control unless explicitly required.
 - Before staging, inspect the full worktree including untracked files; stage only files relevant to the task.
 
+## PDF output
+Always check generated PDFs for content sticking out of the text area and fix it before committing.
+`make doc` and `make package` fail on overfull boxes in the manual; also render the changed pages and look at them.
+Break long code into a `verbatim` block; `\verb` cannot be line-broken.
+
 ## Documentation rule
 Record every design/process decision as a file in `docs/decisions/` (update its README table) and experiment findings in `docs/`. Capture plans and open items in the repo so work can resume after an interruption.
 

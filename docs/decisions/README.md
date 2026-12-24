@@ -50,3 +50,5 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0043 | [Make CTAN submission a manual release action](0043-manual-ctan-release-action.md) | partly superseded by 0045 |
 | 0044 | [Class-neutral, overridable annex list heading](0044-class-neutral-annex-list-heading.md) | accepted |
 | 0045 | [Attach release assets automatically](0045-attach-release-assets-automatically.md) | accepted |
+| 0046 | [Add custom text to annex hyperlinks](0046-custom-annex-link-text.md) | accepted |
+| 0047 | [No overfull boxes in generated PDFs](0047-no-overfull-boxes-in-pdfs.md) | accepted |

@@ -93,6 +93,10 @@ def package_container(name, files, destination):
                 member.uname = member.gname = ""
                 package.addfile(member, io.BytesIO(data))
         data = stream.getvalue()
+        # The size is recorded inside the archive and can oscillate; xz allows
+        # zero padding in multiples of four, so pad up to the recorded size.
+        if len(data) <= size:
+            data += bytes(size - len(data))
         if len(data) == size:
             archive.write_bytes(data)
             return archive

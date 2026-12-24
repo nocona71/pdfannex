@@ -3,6 +3,8 @@
 \input{regression-test}
 \newcommand{\annexreferences}[1]
   {\annexref{#1} (page \annexpageref{#1})}
+\newcommand{\customannexlink}[1]
+  {\annexlink{#1}{see the agreement}}
 \begin{document}
 \includeannex[label=first,page-style=empty]{a1.pdf}{First}
 {\includeannex[label=second,page-style=empty]{a3.pdf}{Second}}
@@ -20,6 +22,7 @@ See \annexreferences{first}.\footnote{Footnote reference: \annexreferences{secon
 \end{figure}
 {\annexreferences{first} again: \annexreferences{first}.}
 Repeated references: \annexreferences{first}; \annexreferences{second}.
+\customannexlink{first}.
 \ExplSyntaxOn
 \tl_set:Nx \l_tmpa_tl
   {
