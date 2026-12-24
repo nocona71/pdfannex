@@ -47,5 +47,6 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0040 | [Bound APT waits in GitHub Actions](0040-bound-apt-waits-in-github-actions.md) | accepted |
 | 0041 | [Prefer HTTPS Ubuntu archive on hosted runners](0041-prefer-https-ubuntu-archive.md) | accepted |
 | 0042 | [Use the CTAN form for initial package submission](0042-ctan-web-form-for-initial-submission.md) | accepted |
-| 0043 | [Make CTAN submission a manual release action](0043-manual-ctan-release-action.md) | accepted |
+| 0043 | [Make CTAN submission a manual release action](0043-manual-ctan-release-action.md) | partly superseded by 0045 |
 | 0044 | [Class-neutral, overridable annex list heading](0044-class-neutral-annex-list-heading.md) | accepted |
+| 0045 | [Attach release assets automatically](0045-attach-release-assets-automatically.md) | accepted |
