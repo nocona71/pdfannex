@@ -122,14 +122,7 @@ reference resolver and a starting point for your own.
 - [Releases](https://github.com/nocona71/pdfannex/releases)
 - [Specification](https://github.com/nocona71/pdfannex/blob/main/spec/index.md) (v0.1 baseline contract)
 
-## Development
+## Contributing
 
-Development: `make test-fast` runs the focused core packaging and TDS-installer tests; `make check` runs the core smoke and integration tests; `make e2e` installs the core CTAN archive into a clean TEXMFHOME and tests a locked build; `make test` runs l3build; `make doc` builds the manual; and `make package` creates the core CTAN archive. CI also runs a clean-container TeX Live package-manager test that installs the core TDS package and tests local-PDF inclusion. The resolver example has its own tests and package workflow in the [separate repository](https://github.com/nocona71/pdfannex-docstore), which tests against this repository as a sibling checkout.
-
-Publishing a GitHub Release does not submit it to CTAN. Prepare or submit a
-release manually from **Actions → Build and submit CTAN release**; see the
-[CTAN release guide](https://github.com/nocona71/pdfannex/blob/main/docs/ctan-releases.md).
-
-The devcontainer includes Docker-outside-of-Docker for running Docker-based
-checks locally; it requires a Docker daemon on the host and grants the
-devcontainer access to that daemon.
+See [CONTRIBUTING.md](https://github.com/nocona71/pdfannex/blob/main/CONTRIBUTING.md)
+for setup, tests and releases.
