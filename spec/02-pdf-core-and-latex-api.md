@@ -108,6 +108,25 @@ Core tests MUST cover paths with spaces, Unicode, nested directories, `%`, `&`,
 pdfLaTeX, XeLaTeX, and LuaLaTeX. This minimum set does not guarantee arbitrary
 active characters or non-default catcodes.
 
+### File names
+
+Every name in the following table MUST behave as stated, for plain and locked
+sources on all three engines. A refused name MUST produce a `pdfannex` error,
+never a TeX or shell error.
+
+| Name | Plain source | Locked source |
+|---|---|---|
+| TeX specials escaped as usual, Unicode, commas, `\|`, `~`, leading space | included | included |
+| raw braces `{}` | included | included |
+| double quote | refused | included |
+| no extension | refused | included |
+| beyond the Basic Multilingual Plane (e.g. emoji) | refused on XeTeX only | included |
+| backslash, braces written `\{` `\}` | refused | refused |
+| consecutive spaces, tabs, `^^` notation | not found | not found |
+
+TeX rewrites the names in the last row while reading the document, so the
+package never sees them as written.
+
 ---
 
 ## References and custom link text

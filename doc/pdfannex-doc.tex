@@ -96,9 +96,23 @@ Local paths are preserved literally, including percent sequences; for example:
 \end{verbatim}
 
 Core tests cover spaces, Unicode, nested directories, \texttt{\%}, \texttt{\&},
-\texttt{\#}, \texttt{\_}, \texttt{?}, \texttt{=}, and leading hyphens on
-pdfLaTeX, XeLaTeX and LuaLaTeX. Other active characters or non-default
-catcodes are not guaranteed.
+\texttt{\#}, \texttt{\_}, \texttt{?}, \texttt{=}, commas, \texttt{|},
+\verb|~|, and leading hyphens and spaces on pdfLaTeX, XeLaTeX and LuaLaTeX.
+Other active characters or non-default catcodes are not guaranteed.
+
+Some names cannot be included, and the package says so:
+
+\begin{description}
+\item[Double quote, or no extension] Rename the file or lock it with
+  \texttt{pdfannex prepare}.
+\item[Emoji and other characters beyond the Basic Multilingual Plane] XeLaTeX
+  only: rename the file, lock it, or use LuaLaTeX.
+\item[Backslash, or braces written \texttt{\textbackslash\{}] Rename the file.
+  Braces are written as they are.
+\end{description}
+
+TeX reads consecutive spaces and tabs as a single space and \texttt{\^{}\^{}41}
+as \texttt{A}, so such a file is reported as not found. Rename it.
 
 \section{Complete example}
 

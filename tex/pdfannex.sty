@@ -155,6 +155,56 @@
         \iow_now:Nx \g__pdfannex_requests_iow { \l__pdfannex_hex_str }
       }
   }
+% Adapt a plain file name for pdfpages, or refuse a name no engine can include.
+% Locked sources never get here: their stored artifact has a harmless name.
+\cs_new_protected:Npn \__pdfannex_literal_name:
+  {
+    \regex_match:nVTF { \" | \\ } \l__pdfannex_key_str
+      { \__pdfannex_refuse:n { unsupported-character } }
+      {
+        \bool_set_false:N \l__pdfannex_tmp_bool
+        \sys_if_engine_xetex:T
+          {
+            \regex_match:nVT { [^\x{0}-\x{FFFF}] } \l__pdfannex_key_str
+              { \bool_set_true:N \l__pdfannex_tmp_bool }
+          }
+        \bool_if:NTF \l__pdfannex_tmp_bool
+          { \__pdfannex_refuse:n { xetex-character } }
+          { \__pdfannex_adapt_name: }
+      }
+  }
+\bool_new:N \l__pdfannex_tmp_bool
+\cs_new_protected:Npn \__pdfannex_adapt_name:
+  {
+    % pdfpages would read a leading | as a command and lose a space.
+    \str_case_e:nn { \str_head_ignore_spaces:V \l__pdfannex_key_str }
+      { { | } { \tl_put_left:Nn \l__pdfannex_file_tl { ./ } } }
+    \tl_if_head_is_space:VT \l__pdfannex_file_tl
+      { \tl_put_left:Nn \l__pdfannex_file_tl { ./ } }
+    % pdfpages splits at commas of category "other" only.
+    \tl_replace_all:Nnx \l__pdfannex_file_tl { , }
+      { \char_generate:nn { `, } { 11 } }
+    \__pdfannex_check_extension:
+  }
+\cs_new_protected:Npn \__pdfannex_check_extension:
+  {
+    \regex_match:nVF { \. [^/]* \Z } \l__pdfannex_key_str
+      {
+        \file_if_exist:VT \l__pdfannex_file_tl
+          { \__pdfannex_refuse:n { no-extension } }
+      }
+  }
+\cs_new_protected:Npn \__pdfannex_refuse:n #1
+  {
+    \bool_set_false:N \l__pdfannex_found_bool
+    \msg_error:nnV { pdfannex } {#1} \l__pdfannex_key_str
+  }
+\cs_generate_variant:Nn \str_head_ignore_spaces:n { V }
+\prg_generate_conditional_variant:Nnn \tl_if_head_is_space:n { V } { T }
+\prg_generate_conditional_variant:Nnn \file_if_exist:n { V } { T }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nnx }
+\prg_generate_conditional_variant:Nnn \regex_match:nn { nV } { T , F , TF }
+
 \cs_new_protected:Npn \__pdfannex_resolve:n #1
   {
     \group_begin:
@@ -162,6 +212,9 @@
       \cs_set_eq:NN \# \c_hash_str
       \cs_set_eq:NN \& \c_ampersand_str
       \cs_set_eq:NN \_ \c_underscore_str
+      \cs_set_eq:NN \textbackslash \c_backslash_str
+      % A literal tilde; XeTeX cannot open the active character.
+      \char_set_active_eq:nN { `\~ } \c_tilde_str
       \tl_gset:Nx \g__pdfannex_tmp_tl { #1 }
     \group_end:
     \tl_set_eq:NN \l__pdfannex_file_tl \g__pdfannex_tmp_tl
@@ -175,13 +228,14 @@
           { \use:c { __pdfannex_res_ \l__pdfannex_hex_str } }
       }
       {
-        \str_if_eq:eeT { \str_range:Nnn \l__pdfannex_key_str { 1 } { 11 } } { pdfannex:// }
+        \str_if_eq:eeTF { \str_range:Nnn \l__pdfannex_key_str { 1 } { 11 } } { pdfannex:// }
           {
             \bool_set_false:N \l__pdfannex_found_bool
             \cs_if_exist:NTF \PdfAnnexLatexmkIntegration
               { \msg_warning:nnV { pdfannex } { unresolved-source-latexmk } \l__pdfannex_key_str }
               { \msg_error:nnV { pdfannex } { unresolved-source } \l__pdfannex_key_str }
           }
+          { \__pdfannex_literal_name: }
       }
   }
 \NewDocumentCommand \PdfAnnexProvideResolvedArtifact { m m }
@@ -357,6 +411,14 @@
   }
 
 \msg_new:nnn { pdfannex } { file-not-found } { File~'#1'~not~found. }
+\msg_new:nnnn { pdfannex } { unsupported-character }
+  { File~name~'#1'~contains~a~double~quote~or~backslash. }
+  { Rename~the~file.~Braces~are~written~as~they~are,~without~a~backslash. }
+\msg_new:nnnn { pdfannex } { xetex-character }
+  { XeTeX~cannot~read~the~file~name~'#1'. }
+  { Rename~the~file,~use~LuaLaTeX~or~lock~it~with~'pdfannex~prepare'. }
+\msg_new:nnn { pdfannex } { no-extension }
+  { File~name~'#1'~needs~an~extension~such~as~.pdf. }
 \msg_new:nnnn { pdfannex } { unresolved-source }
   { Source~'#1'~is~not~resolved. }
   { Run~'pdfannex~prepare~\c_sys_jobname_str.tex'~and~then~LaTeX~again. }
