@@ -72,6 +72,21 @@
 \NewDocumentCommand \pdfannexsetup { m }
   { \keys_set:nn { pdfannex } { #1 } }
 
+% An unrecognised KEY is already refused by l3keys. An unrecognised VALUE for a
+% key that takes a fixed set was not: it fell through to the default and
+% produced output that looked deliberate. Check the two such keys where the
+% options are known, at the point of use, so that \pdfannexsetup may still be
+% given a value this release does not know in a document that never uses it.
+\cs_new_protected:Npn \__pdfannex_check_values:
+  {
+    \str_case:VnF \l__pdfannex_layout_tl
+      { { fullpage } { } { footer-safe } { } { framed } { } }
+      { \msg_error:nnV { pdfannex } { unknown-layout } \l__pdfannex_layout_tl }
+    \str_case:VnF \l__pdfannex_pagination_tl
+      { { inherit } { } { continue } { } }
+      { \msg_error:nnV { pdfannex } { unknown-pagination } \l__pdfannex_pagination_tl }
+  }
+
 \pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit }
 
 \NewDocumentCommand \includeannex { O{} m m }
@@ -86,6 +101,7 @@
       \bool_set_true:N \l__pdfannex_bookmark_bool
       \bool_set_true:N \l__pdfannex_list_bool
       \keys_set:nn { pdfannex } { #1 }
+      \__pdfannex_check_values:
       \tl_set:Nn \l__pdfannex_title_tl { #3 }
       \__pdfannex_resolve:n { #2 }
       \bool_if:NT \l__pdfannex_found_bool
@@ -362,6 +378,12 @@
   { Run~'pdfannex~prepare~\c_sys_jobname_str.tex'~and~then~LaTeX~again. }
 \msg_new:nnn { pdfannex } { unresolved-source-latexmk }
   { Source~'#1'~is~not~resolved;~the~latexmk~integration~will~prepare~it. }
+\msg_new:nnnn { pdfannex } { unknown-layout }
+  { Unknown~layout~'#1'. }
+  { Known~layouts~are~fullpage,~footer-safe~and~framed. }
+\msg_new:nnnn { pdfannex } { unknown-pagination }
+  { Unknown~pagination~'#1'. }
+  { Known~values~are~inherit~and~continue. }
 
 \ExplSyntaxOff
 
