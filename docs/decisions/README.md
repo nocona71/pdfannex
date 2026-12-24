@@ -59,3 +59,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0052 | [The spec describes current behavior](0052-spec-describes-current-behaviour.md) | accepted |
 | 0053 | [Defer the CTAN submission](0053-defer-ctan-submission.md) | accepted |
 | 0054 | [Squash-merge pull requests](0054-squash-merge-only.md) | accepted |
+| 0055 | [Check prerequisites before each make target](0055-check-prerequisites-first.md) | accepted |

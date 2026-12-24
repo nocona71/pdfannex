@@ -2,9 +2,9 @@
 
 ## Setup
 
-Open the repository in the devcontainer (see below). Without the devcontainer you need TeX Live with pdfLaTeX, LuaLaTeX, XeLaTeX,
-`latexmk` and `l3build`, plus Python 3, Poppler (`pdfinfo`, `pdftotext`) and
-`shellcheck`.
+Open the repository in the devcontainer (see below). Without the devcontainer you need TeX Live, Python 3, Poppler and `shellcheck`.
+Each `make` target first checks for what it needs and names anything missing;
+the full list per target is in [`scripts/require-tools`](scripts/require-tools).
 
 ### Devcontainer
 
