@@ -1,4 +1,4 @@
-.PHONY: check test test-fast smoke e2e doc package install clean
+.PHONY: check test test-fast smoke e2e doc package install install-release clean
 
 check:
 	./scripts/check
@@ -24,6 +24,9 @@ package:
 
 install:
 	l3build install
+
+install-release:
+	./scripts/install-latest.sh
 
 clean:
 	l3build clean
