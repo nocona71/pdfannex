@@ -21,7 +21,7 @@ invoke pdfpages
       ↓
 detect first inserted document page
       ↓
-write .loa metadata
+write list entry to .aux
       ↓
 create bookmark
 ```
@@ -84,28 +84,14 @@ Avoid a custom first-page state machine unless required by demonstrated `pdfpage
 
 LaTeX owns document structural state.
 
-Use:
-
-```text
-.aux
-```
-
-for ordinary references.
-
-Use:
-
-```text
-<jobname>.loa
-```
-
-for the List of Annexes.
+Use `.aux` for references and for the List of Annexes (decision 0007).
 
 Expected flow:
 
 ```text
 LaTeX pass 1
     ↓
-write .aux / .loa
+write .aux
     ↓
 LaTeX pass 2
     ↓
@@ -147,19 +133,15 @@ Entries MUST contain:
 
 ---
 
-# `.loa` Data
+# List Entry Data
 
 Store semantic data rather than preformatted visual lines.
 
-Conceptually:
+Conceptually, one `.aux` entry carries the annex number, title and first
+document page:
 
 ```latex
-\pdfannexlistentry
-  {contract}
-  {3}
-  {Contract}
-  {17}
-  {pdfannex.contract}
+\pdfannex@loa{3}{Contract}{17}
 ```
 
 Do not persist:
@@ -256,6 +238,9 @@ Annexes
     Annex 1: Contract
     Annex 2: Medical report
 ```
+
+The `Annexes` parent node is not implemented yet; annex bookmarks are top-level
+([issue #20](https://github.com/nocona71/pdfannex/issues/20)).
 
 `pdfannex.sty` owns only its own bookmark subtree.
 

@@ -45,7 +45,7 @@ Meaning:
 - preserve source aspect ratio;
 - shrink as necessary;
 - do not crop by default;
-- fit-to-sheet scaling by `pdfpages` may enlarge smaller source pages (v0.1 limitation, decision 0008; no-upscale is deferred);
+- fit-to-sheet scaling by `pdfpages` may enlarge smaller source pages (limitation, decision 0008; no-upscale is deferred);
 - never stretch non-uniformly.
 
 ---
@@ -68,7 +68,7 @@ Fit each source page into this area.
 
 ---
 
-# v0.1 Layouts
+# Layouts
 
 Required named layouts:
 
@@ -96,7 +96,7 @@ Reserve clean whitespace for host document pagination/footer.
 
 Source content must not be obscured by the host footer.
 
-This is the recommended default for formal documents.
+Recommended for formal documents. The default is `fullpage`.
 
 ## `framed`
 
@@ -115,7 +115,7 @@ margin
 footer-space
 ```
 
-in v0.1 where necessary.
+where necessary.
 
 Directional margins are deferred.
 
@@ -185,7 +185,7 @@ Annex 1 page 2         page 5
 Annex 2 page 1         page 6
 ```
 
-Do not introduce a separate visible annex-page numbering system in v0.1.
+Do not introduce a separate visible annex-page numbering system.
 
 ---
 

@@ -24,7 +24,7 @@ Optional operation:
 status
 ```
 
-No v0.1:
+Not included:
 
 ```text
 REST resolver daemon
@@ -287,7 +287,7 @@ pdfannex://paperless/4711
 
 not the human title.
 
-Human lookup, autocomplete and resource browsing are important future integration scenarios but are out of scope for the CTAN package v0.1.
+Human lookup, autocomplete and resource browsing are important future integration scenarios but are out of scope for the CTAN package.
 
 ---
 
@@ -295,7 +295,7 @@ Human lookup, autocomplete and resource browsing are important future integratio
 
 Resolver scripts and discovery:
 
-- A resolver is a texlua-compatible script named `pdfannex-resolver-SCHEME`, discoverable on `PATH` or in the TeX scripts tree (see `spec/07`).
+- A resolver is a texlua-compatible script named `pdfannex-resolver-SCHEME`, discoverable on `PATH` or in the TeX scripts tree (see `spec/07-resolver-discovery.md`).
 - The CLI invokes resolver scripts explicitly with `texlua`; a platform-specific shebang or executable bit is not required.
 - `describe` MUST list the URI schemes it handles, so a mismatch is detected before `resolve`.
 - Resolvers are installed and versioned independently of `pdfannex.sty` and the CLI.
@@ -326,7 +326,7 @@ Conformance:
 `pdfannex://file/PATH` refers to a path relative to the project root. Plain `\includeannex` paths mean this URI. The CLI handles the scheme itself, with the semantics below; no resolver program is involved.
 
 - Absolute paths yield `invalid-source`; `..` segments yield `permission-denied`.
-- v0.1 refuses symbolic links in any path component (`permission-denied`), instead of resolving them.
+- The CLI refuses symbolic links in any path component (`permission-denied`), instead of resolving them.
 - The resolved identity equals the requested locator, since plain files have no revision.
 - Plain files take no source options; any option yields `unsupported-source-option`.
 - Content-addressed resolvers have no upstream revision. A `status` request MAY therefore carry `lockedSha256`, and the CLI compares it with the current file bytes (`up-to-date` or `update-available`). Without it the state is `unknown`.

@@ -2,16 +2,15 @@
 
 ## Project
 `pdfannex` is a LaTeX package (`pdfannex.sty`) for including PDFs as annexes, plus a TeXLua CLI and
-resolver protocol for reproducible external sources. The package and CLI are implemented; the v0.1
-specification remains the baseline contract.
+resolver protocol for reproducible external sources. The package and CLI are implemented.
 
 ## Source of truth
-- The v0.1 spec is split by topic in `spec/` (start at `spec/index.md`). Edit the files in `spec/`.
+- The spec is split by topic in `spec/` (start at `spec/index.md`). Edit the files in `spec/`.
 - Normative terms (MUST/SHOULD/MAY) are meaningful. Use the terminology table in `spec/01-overview.md` consistently.
 - Priorities, in order: correctness, minimal user bootstrap, small stable interfaces, reuse of mature LaTeX
   infrastructure, class independence, reproducibility, clear diagnostics, minimal complexity.
 - Core package must work with plain LaTeX tooling; external-source features must not increase its bootstrap burden.
-- Anything not required for v0.1 is out of scope.
+- Anything the spec does not describe is out of scope.
 
 ## Editing the spec
 - Keep each file in `spec/` under ~8 KB (LanguageTool on the NAS is slow, ~3.5 s/KB). Split by topic at

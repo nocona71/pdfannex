@@ -51,7 +51,7 @@ Verify:
 
 Verify:
 
-- `.loa` written correctly;
+- list entries written to `.aux`;
 - List of Annexes resolves;
 - page changes propagate;
 - annex reordering changes annex numbers;

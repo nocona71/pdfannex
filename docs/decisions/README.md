@@ -56,3 +56,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0049 | [Confirm inside the install script](0049-confirm-inside-install-script.md) | accepted |
 | 0050 | [Remove the predecessor style and spike scripts](0050-remove-legacy-and-spike.md) | accepted |
 | 0051 | [Relative links in the README](0051-relative-readme-links.md) | accepted |
+| 0052 | [The spec describes current behavior](0052-spec-describes-current-behaviour.md) | accepted |

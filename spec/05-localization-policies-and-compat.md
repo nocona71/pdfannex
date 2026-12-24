@@ -96,27 +96,12 @@ Representative regression classes:
 ```text
 article
 report
-book
-letter
-
 scrartcl
-scrreprt
-scrbook
 scrlttr2
-
 memoir
-
-amsart
-amsbook
-
-extarticle
-extreport
-extbook
-
-IEEEtran
 ```
 
-This is a test matrix, not a list of classes the package explicitly recognizes.
+Other classes are expected to work but are not tested. This is a test matrix, not a list of classes the package explicitly recognizes.
 
 Avoid logic such as:
 
@@ -129,8 +114,6 @@ unless a demonstrated incompatibility leaves no class-neutral solution.
 ---
 
 # Non-Targets
-
-For v0.1:
 
 ```text
 beamer

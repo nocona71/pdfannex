@@ -72,7 +72,7 @@ Do not promise preservation of:
 - original digital-signature semantics;
 - tagged-PDF accessibility structure.
 
-These are inherited limitations and should be documented rather than reimplemented by v0.1.
+These are inherited limitations and should be documented rather than reimplemented.
 
 ---
 
@@ -139,7 +139,6 @@ l3build configuration/tests
 Where practical it may additionally deliver:
 
 ```text
-pdfannex.lua
 latexmk integration helper
 ```
 
@@ -163,7 +162,7 @@ standalone binaries
 GitHub releases
 ```
 
-The project does not define a resolver package manager in v0.1.
+The project does not define a resolver package manager.
 
 The stable integration point is Resolver Protocol 1.
 

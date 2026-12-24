@@ -18,7 +18,4 @@ Work is tracked in [GitHub issues](https://github.com/nocona71/pdfannex/issues).
 Not covered by an issue:
 
 - first CTAN submission;
-- the MCP bridge spike named in `spec/13` and `spec/15`;
-- `spec/` still describes a `.loa` file, but the list of annexes is built from
-  `.aux` (decision 0007);
 - several files with different `nup` values do not share sheets.
