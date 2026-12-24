@@ -19,6 +19,10 @@ for item in \
   cp -R "$root/$item" "$project/"
 done
 
+# The archives lack docs/ and spec/, so relative README links must be absolute there.
+sed -E -i 's~\]\(([^):#]+)([)#])~](https://github.com/nocona71/pdfannex/blob/main/\1\2~g' \
+  "$project/README.md"
+
 (
   cd "$project"
   l3build "$target"

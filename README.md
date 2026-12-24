@@ -27,7 +27,7 @@ installation prints "no recorded installation", which is expected.
 The script also adds the `pdfannex` command to `~/.local/bin`; put that
 directory on your `PATH` if it is not there already. To uninstall (also delete
 `~/.local/bin/pdfannex`), or to install a CI build, see the
-[manual install guide](https://github.com/nocona71/pdfannex/blob/main/docs/manual-native-texlive-sanity-check.md).
+[manual install guide](docs/manual-native-texlive-sanity-check.md).
 
 ### Manual installation
 
@@ -77,7 +77,7 @@ LuaLaTeX and XeLaTeX work too.
 
 Annex pages are scaled to fit your sheet, keeping aspect ratio and orientation:
 smaller pages (A5 in an A4 document) are enlarged and larger ones are shrunk.
-The manual, [`doc/pdfannex-doc.tex`](https://github.com/nocona71/pdfannex/blob/main/doc/pdfannex-doc.tex), describes all
+The manual, [`doc/pdfannex-doc.tex`](doc/pdfannex-doc.tex), describes all
 options and commands.
 
 ## Locked, reproducible inputs (optional)
@@ -98,7 +98,7 @@ Keep `pdfannex.lock` and `.pdfannex/` with your project. Afterwards,
 `pdfannex verify document.tex` checks the stored copies.
 
 To have `latexmk` run these steps for you, see the
-[latexmk integration guide](https://github.com/nocona71/pdfannex/blob/main/docs/latexmk-integration.md).
+[latexmk integration guide](docs/latexmk-integration.md).
 
 Sources other than plain files need a resolver, a TeXLua script named
 `pdfannex-resolver-SCHEME` on `PATH` or in the TeX scripts tree.
@@ -120,9 +120,9 @@ reference resolver and a starting point for your own.
 ## More information
 
 - [Releases](https://github.com/nocona71/pdfannex/releases)
-- [Specification](https://github.com/nocona71/pdfannex/blob/main/spec/index.md) (v0.1 baseline contract)
+- [Specification](spec/index.md) (v0.1 baseline contract)
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/nocona71/pdfannex/blob/main/CONTRIBUTING.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md)
 for setup, tests and releases.
