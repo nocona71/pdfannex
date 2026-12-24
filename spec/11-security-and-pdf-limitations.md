@@ -29,6 +29,31 @@ Avoid shell command construction from untrusted locator strings.
 
 ---
 
+# Trust Boundary
+
+The project directory may come from someone else. The CLI treats requests, the
+lockfile, the artifact store and resolver responses as untrusted:
+
+- it MUST NOT write through a symbolic link in the project;
+- it MUST reject lock entries whose `sha256` is not 64 lowercase hex digits;
+- it MUST verify the hash of a stored object before reusing it;
+- it MUST NOT load its own code or a resolver through an empty or relative
+  search path entry;
+- a malformed resolver response MUST leave the lock and map unchanged.
+
+Assumptions: installed resolvers are trusted code, and compiling a project is
+trusting it as much as its `.tex` files.
+
+Known limits:
+
+- no size limits apply to inputs, responses or artifacts;
+- secrets in source locators or `resolved` values are not detected;
+- resolver messages are printed unfiltered;
+- on Windows, programs such as `texlua` and `powershell.exe` may be searched in
+  the current directory first (not verified).
+
+---
+
 # Original PDF Bytes
 
 When the resolver directly retrieves a PDF, preserve the exact returned bytes.

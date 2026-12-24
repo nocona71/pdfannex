@@ -40,6 +40,8 @@ push @{$hooks{after_xlatex_analysis}}, sub {
         unless defined $jobname && length $jobname;
     $jobname =~ s/\.tex\z//;
     my $requests_file = "$jobname.pdfannex-requests";
+    die "pdfannex latexmk integration: $requests_file must not be a symbolic link\n"
+        if -l $requests_file;
     if (defined $out_dir && length $out_dir && $out_dir ne '.') {
         my $output_requests_file = "$out_dir/$requests_file";
         if (-f $output_requests_file) {

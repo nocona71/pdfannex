@@ -106,6 +106,16 @@ Sources other than plain files need a resolver, a TeXLua script named
 [`pdfannex-docstore`](https://github.com/nocona71/pdfannex-docstore) is a
 reference resolver and a starting point for your own.
 
+## Security
+
+Treat a project you received from someone else like its `.tex` files: LaTeX
+reads the generated `.pdfannex/resolved.tex`, and resolvers you installed run
+with your rights. The CLI does not run programs from the project directory
+through relative `PATH` entries, does not write through symbolic links and
+validates the lockfile. Never put passwords or tokens into a source locator,
+because locators are stored in `pdfannex.lock`. Details and known limits are in
+the [security specification](spec/11-security-and-pdf-limitations.md).
+
 ## Troubleshooting
 
 | Symptom | What to do |

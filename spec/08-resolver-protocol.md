@@ -313,7 +313,7 @@ Configuration and secrets:
 
 Trust:
 
-- Resolvers are arbitrary code. The CLI MUST invoke them only from explicit commands (`prepare`, `update`), never while compiling.
+- Resolvers are arbitrary code. The CLI MUST invoke them only from explicit commands (`prepare`, `update`, `status`), never while compiling.
 
 Conformance:
 

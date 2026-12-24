@@ -214,9 +214,25 @@ local function windows_path(path)
   return absolute_path(path):gsub("/", "\\")
 end
 
+-- A cloned project may contain symbolic links that redirect writes elsewhere.
+function M.check_no_links(path)
+  path = M.normalize_path(path)
+  local cur = path:sub(1, 1) == "/" and "/" or ""
+  for part in path:gmatch("[^/]+") do
+    cur = (cur == "" or cur == "/") and (cur .. part) or (cur .. "/" .. part)
+    if lfs.symlinkattributes(cur, "mode") == "link" then
+      return nil, "refusing to write through a symbolic link: " .. cur
+    end
+  end
+  return true
+end
+
 -- Write to a temporary sibling and rename, so readers never see a partial file.
 function M.atomic_write(path, data)
+  local safe, unsafe = M.check_no_links(path)
+  if not safe then return nil, unsafe end
   local tmp = path .. ".tmp"
+  os.remove(tmp) -- never write into a pre-existing file or link
   local ok, err = M.write_file(tmp, data)
   if not ok then return nil, err end
   local renamed, rename_err = os.rename(tmp, path)
@@ -358,19 +374,23 @@ function M.find_resolver(name)
   local path_sep = windows and ";" or ":"
   local path = os.getenv("PATH") or ""
   for dir in (path .. path_sep):gmatch("(.-)" .. path_sep) do
-    if dir == "" then dir = "." end
-    local separator = "/"
-    if dir:sub(-1) == "/" or dir:sub(-1) == "\\" then separator = "" end
-    for _, suffix in ipairs({ "", ".lua" }) do
-      local candidate = dir .. separator .. name .. suffix
-      if lfs.attributes(candidate, "mode") == "file" then return candidate end
+    -- Empty and relative entries would run programs shipped with a project.
+    if M.is_absolute(dir) then
+      local separator = "/"
+      if dir:sub(-1) == "/" or dir:sub(-1) == "\\" then separator = "" end
+      for _, suffix in ipairs({ "", ".lua" }) do
+        local candidate = dir .. separator .. name .. suffix
+        if lfs.attributes(candidate, "mode") == "file" then return candidate end
+      end
     end
   end
   if kpse and kpse.find_file then
     kpse.set_program_name("latex")
     for _, suffix in ipairs({ "", ".lua" }) do
       local found = kpse.find_file(name .. suffix, "texmfscripts")
-      if found and lfs.attributes(found, "mode") == "file" then return found end
+      if found and M.is_absolute(found) and lfs.attributes(found, "mode") == "file" then
+        return found
+      end
     end
   end
   return nil
@@ -390,6 +410,7 @@ function M.run_resolver(exe, request)
   end
   local parsed, perr = pcall(M.json_decode, out or "")
   if not parsed then return nil, "resolver returned invalid JSON: " .. tostring(perr) end
+  if type(perr) ~= "table" then return nil, "resolver returned a malformed response" end
   return perr
 end
 
