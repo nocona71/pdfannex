@@ -1,6 +1,8 @@
 \documentclass{article}
 \usepackage{pdfannex}
 \input{regression-test}
+% Only the errors are under test; inclusion chatter differs between TeX installations.
+\RenewDocumentCommand\includepdf{O{}m}{}
 \begin{document}
 \START
 % An unrecognised value for a value-taking key must be refused, the way an

@@ -3,64 +3,11 @@ Don't change this file in any respect.
 ! Package pdfannex Error: Unknown layout 'footersafe'.
 For immediate help type H <return>.
  ...                                              
-l. ......yout,layout=footersafe]{a1.pdf}{Bad layout}
+l. ......ayout,layout=footersafe]{a1.pdf}{Bad layout}
 Known layouts are fullpage, footer-safe and framed.
-<a1.pdf, id=3, 597.50829pt x 845.04709pt>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf>
-Package luatex.def Info: a1.pdf  used on input line ....
-(luatex.def)             Requested size: 597.50682pt x 845.04503pt.
-<a1.pdf, id=5, page=1, 597.50829pt x 845.04709pt>
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 597.50682pt x 845.04503pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-[1
-<./a1.pdf>]
 ! Package pdfannex Error: Unknown pagination 'continous'.
 For immediate help type H <return>.
  ...                                              
-l. ......ination=continous]{a1.pdf}{Bad pagination}
+l. ......agination=continous]{a1.pdf}{Bad pagination}
 Known values are inherit and continue.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf>
-Package luatex.def Info: a1.pdf  used on input line ....
-(luatex.def)             Requested size: 597.50682pt x 845.04503pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 597.50682pt x 845.04503pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-File: a1.pdf Graphic file (type pdf)
-<use a1.pdf, page 1>
-Package luatex.def Info: a1.pdf , page1 used on input line ....
-(luatex.def)             Requested size: 562.12285pt x 795.002pt.
-[2
-] (annex-bad-values.aux)
+(annex-bad-values.aux)

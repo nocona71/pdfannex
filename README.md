@@ -9,17 +9,20 @@ Resolver Protocol 1 for locking reproducible annex inputs.
 
 pdfannex is currently not on CTAN, so `tlmgr install pdfannex` does not work. It
 is distributed only through GitHub releases. Install the latest release into your
-user TeX tree (`TEXMFHOME`, no `sudo`). This needs TeX Live, bash, curl, `unzip`
-and `zipinfo`. The same commands upgrade an existing installation.
+user TeX tree (`TEXMFHOME`, no `sudo`). Unpacking by hand needs TeX Live, curl
+and `unzip`; the install script additionally needs bash and `zipinfo`. Either
+way, the same commands upgrade an existing installation.
 
 Unpack the release archive into your user TeX tree yourself:
 
 ```bash
 curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
-# Verify the download. Releases before v0.8.1 carry no SHA256SUMS.
-curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS 2>/dev/null \
-  && sha256sum -c SHA256SUMS --ignore-missing \
-  || echo "this release publishes no SHA256SUMS; skipping verification"
+# Verify the download. Releases before v0.9.0 publish no SHA256SUMS; a release
+# that has one must verify, and a mismatch must stop you.
+if curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS 2>/dev/null
+then sha256sum -c SHA256SUMS --ignore-missing || { echo "CHECKSUM MISMATCH - do not install"; false; }
+else echo "this release publishes no SHA256SUMS; skipping verification"
+fi
 texmf="$(kpsewhich -var-value=TEXMFHOME)"
 unzip pdfannex.tds.zip -d "$texmf"    # to upgrade, remove the old files first
 mktexlsr "$texmf"
