@@ -314,5 +314,114 @@ class CliProcess(unittest.TestCase):
         self.assertIn("1 source(s) locked", run.stdout)
 
 
+@unittest.skipUnless(shutil.which("texlua"), "texlua missing")
+class CliHardening(unittest.TestCase):
+    """The project directory may come from someone else."""
+
+    SOURCE = "pdfannex://bad/1"
+    PDF = ROOT / "testfiles" / "support" / "a1.pdf"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.project = self.d / "project"
+        self.project.mkdir()
+        shutil.copy(self.PDF, self.project / "a.pdf")
+        write_requests(self.project, "a.pdf")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, command="prepare", env=None):
+        args = [command] if command == "init" else [command, "host.tex"]
+        return cli(self.project, *args, check=False, env=env)
+
+    def assertFails(self, run, message):
+        self.assertNotEqual(run.returncode, 0, run.stdout)
+        self.assertIn(message, run.stderr)
+        self.assertNotIn("traceback", run.stderr)
+
+    def symlink(self, target, link):
+        try:
+            os.symlink(target, link, target_is_directory=target.is_dir())
+        except (NotImplementedError, OSError):
+            self.skipTest("symbolic links unavailable")
+
+    def test_planted_temporary_file_link_is_not_followed(self):
+        victim = self.d / "victim"
+        victim.write_text("original")
+        self.symlink(victim, self.project / "pdfannex.lock.tmp")
+        self.assertEqual(self.run_cli("init").returncode, 0)
+        self.assertEqual(victim.read_text(), "original")
+        self.assertFalse((self.project / "pdfannex.lock").is_symlink())
+
+    def test_linked_lock_is_not_written(self):
+        self.symlink(self.d / "victim", self.project / "pdfannex.lock")
+        self.assertFails(self.run_cli("init"), "symbolic link")
+        self.assertFalse((self.d / "victim").exists())
+
+    def test_linked_store_is_not_written(self):
+        outside = self.d / "outside"
+        outside.mkdir()
+        self.symlink(outside, self.project / ".pdfannex")
+        self.assertFails(self.run_cli(), "symbolic link")
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_invalid_lock_entries_are_rejected(self):
+        for entry in ({}, {"sha256": 5}, {"sha256": "../../x"}, {"sha256": "a" * 63 + "}"},
+                      {"sha256": "a" * 64, "resolved": 5}, 7):
+            (self.project / "pdfannex.lock").write_text(
+                json.dumps({"schema": 1, "sources": {"pdfannex://file/a.pdf": entry}}))
+            for command in ("prepare", "verify"):
+                with self.subTest(entry=entry, command=command):
+                    self.assertFails(self.run_cli(command), "invalid entry")
+        self.assertFalse((self.project / ".pdfannex").exists())
+
+    def test_tampered_object_is_restored(self):
+        self.assertEqual(self.run_cli().returncode, 0)
+        obj = next((self.project / ".pdfannex/objects").rglob("*.pdf"))
+        for command in ("prepare", "update"):
+            with self.subTest(command=command):
+                obj.write_bytes(b"tampered")
+                self.assertEqual(self.run_cli(command).returncode, 0)
+                self.assertEqual(obj.read_bytes(), self.PDF.read_bytes())
+
+    def test_malformed_resolver_responses_leave_no_lock(self):
+        bin_dir = self.d / "bin"
+        bin_dir.mkdir()
+        env = {"PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]}
+        write_requests(self.project, self.SOURCE)
+        good = '{"id":"%s","artifact":{"path":"a.pdf"},' % self.SOURCE
+        describe = '{"protocolVersions":[1],"schemes":["bad"]}'
+        for response in ("5", '{"results":5}', '{"results":[{}]}', '{"results":[5]}',
+                         '{"error":"boom"}', '{"results":[' + good + '"error":"boom"}]}',
+                         '{"results":[' + good + '"resolved":5}]}'):
+            (bin_dir / "pdfannex-resolver-bad").write_text(
+                'local q = io.read("a")\n'
+                'io.write(q:find("describe", 1, true) and [==[%s]==] or [==[%s]==])\n'
+                % (describe, response))
+            with self.subTest(response=response):
+                self.assertFails(self.run_cli(env=env), "malformed response")
+                self.assertFalse((self.project / "pdfannex.lock").exists())
+
+    def test_resolver_in_the_project_is_not_run(self):
+        (self.project / "pdfannex-resolver-bad.lua").write_text('io.open("ran", "w"):close()\n')
+        write_requests(self.project, self.SOURCE)
+        for entry in ("", "."):
+            with self.subTest(path_entry=entry):
+                env = {"PATH": os.environ["PATH"] + os.pathsep + entry}
+                self.assertFails(self.run_cli(env=env), "no resolver")
+                self.assertFalse((self.project / "ran").exists())
+
+    def test_library_in_the_project_is_not_loaded(self):
+        (self.d / "bin").mkdir()
+        script = self.d / "bin" / "pdfannex"
+        shutil.copy(CLI, script)
+        (self.project / "pdfannex-lib.lua").write_text('io.open("ran", "w"):close() os.exit(0)\n')
+        run = sh(["texlua", str(script), "prepare", "host.tex"], self.project, check=False)
+        self.assertFails(run, "cannot locate pdfannex-lib.lua")
+        self.assertFalse((self.project / "ran").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

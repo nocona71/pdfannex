@@ -322,6 +322,16 @@ The docstore example is a separate adapter and requires \texttt{curl} when it
 contacts its HTTP service. Locked rebuilds use the stored PDFs and do not need
 the resolver or curl.
 
+\subsection{Security}
+
+Treat a project received from someone else like its \texttt{.tex} files:
+LaTeX reads the generated \texttt{.pdfannex/resolved.tex}, and installed
+resolvers run with your rights. The CLI does not take resolvers from relative
+\texttt{PATH} entries, does not write through symbolic links and validates the
+lockfile. It sets no size limits and does not detect secrets: never put
+passwords or tokens into a source locator, because locators are stored in
+\texttt{pdfannex.lock}.
+
 \section{Page size and scaling}
 
 Annex pages keep the sheet size and orientation of the host document; pages are

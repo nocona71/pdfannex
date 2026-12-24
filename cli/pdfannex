@@ -7,17 +7,17 @@ local script_dir = script_path:match("^(.*)/[^/]*$") or "."
 if script_dir:sub(1, 1) ~= "/" and not script_dir:match("^%a:/") then
   script_dir = lfs.currentdir() .. "/" .. script_dir
 end
-local support = script_dir
-local file = io.open(support .. "/pdfannex-lib.lua", "r")
-if file then
-  file:close()
-else
+-- Load the library by full path: never from the current (project) directory.
+local library = script_dir .. "/pdfannex-lib.lua"
+if not lfs.attributes(library, "mode") then
   kpse.set_program_name("latex")
-  local found = kpse.find_file("pdfannex-lib.lua", "texmfscripts")
-  if found then support = found:gsub("\\", "/"):match("^(.*)/[^/]+$") or support end
+  library = (kpse.find_file("pdfannex-lib.lua", "texmfscripts") or ""):gsub("\\", "/")
+  if not (library:find("^/") or library:find("^%a:/")) then
+    io.stderr:write("pdfannex: cannot locate pdfannex-lib.lua\n")
+    os.exit(1)
+  end
 end
-package.path = support .. "/?.lua;" .. package.path
-local lib = require("pdfannex-lib")
+local lib = dofile(library)
 
 local LOCK = "pdfannex.lock"
 local STORE = ".pdfannex/objects/sha256"
@@ -96,6 +96,16 @@ local function load_lock()
   if not ok or type(lock) ~= "table" then die(LOCK .. " is not valid JSON") end
   if lock.schema ~= 1 then die(LOCK .. ": unsupported lock schema " .. tostring(lock.schema)) end
   lock.sources = lock.sources or {}
+  if type(lock.sources) ~= "table" then die(LOCK .. ": invalid 'sources'") end
+  -- The lock is untrusted input: its values end up in file paths and TeX code.
+  for src, entry in pairs(lock.sources) do
+    local sha = type(entry) == "table" and entry.sha256
+    if type(src) ~= "string" or type(sha) ~= "string" or #sha ~= 64 or sha:find("[^0-9a-f]")
+       or (entry.source ~= nil and type(entry.source) ~= "string")
+       or (entry.resolved ~= nil and type(entry.resolved) ~= "string") then
+      die(LOCK .. ": invalid entry for '" .. tostring(src) .. "'")
+    end
+  end
   return lock
 end
 
@@ -125,11 +135,17 @@ local function map_text(lock, requests)
   return table.concat(out, "\n") .. "\n"
 end
 
+local function write_project_file(path, data)
+  local ok, err = lib.check_no_links(path)
+  if ok then ok, err = lib.mkdirs(lib.dirname(path)) end
+  if ok then ok, err = lib.atomic_write(path, data) end
+  if not ok then die("cannot write " .. path .. ": " .. tostring(err)) end
+end
+
 local function write_map(lock, requests)
   local text = map_text(lock, requests)
   if lib.read_file(MAP) == text then return end
-  assert(lib.mkdirs(lib.dirname(MAP)))
-  assert(lib.atomic_write(MAP, text))
+  write_project_file(MAP, text)
 end
 
 ---------------------------------------------------------------- resolvers
@@ -197,6 +213,19 @@ local function find_resolver(scheme)
   return nil, "no resolver '" .. name .. "' found on PATH for scheme '" .. scheme .. "'"
 end
 
+local function list(value)
+  return type(value) == "table" and value or {}
+end
+
+local function optional(value, kind)
+  return value == nil or type(value) == kind
+end
+
+local function valid_result(r)
+  return type(r) == "table" and type(r.id) == "string" and optional(r.error, "table")
+     and optional(r.resolved, "string") and optional(r.state, "string")
+end
+
 -- Returns resolver info after checking Protocol 1 compatibility, once per run.
 local function connect(scheme)
   if describe_cache[scheme] then return table.unpack(describe_cache[scheme]) end
@@ -210,16 +239,16 @@ local function connect(scheme)
       result = { nil, "resolver for '" .. scheme .. "': " .. rerr }
     else
       local compatible = false
-      for _, v in ipairs(resp.protocolVersions or {}) do if v == 1 then compatible = true end end
+      for _, v in ipairs(list(resp.protocolVersions)) do if v == 1 then compatible = true end end
       local handles = false
-      for _, s in ipairs(resp.schemes or {}) do if s == scheme then handles = true end end
+      for _, s in ipairs(list(resp.schemes)) do if s == scheme then handles = true end end
       if not compatible then
         result = { nil, "resolver for '" .. scheme .. "' does not support Resolver Protocol 1" }
       elseif not handles then
         result = { nil, "resolver for '" .. scheme .. "' does not declare that scheme" }
       else
         local caps = {}
-        for _, c in ipairs(resp.capabilities or {}) do caps[c] = true end
+        for _, c in ipairs(list(resp.capabilities)) do caps[c] = true end
         result = { { exe = exe, capabilities = caps } }
       end
     end
@@ -237,12 +266,19 @@ local function call(scheme, operation, items)
   local resp, rerr = lib.run_resolver(info.exe,
     { protocolVersion = 1, operation = operation, requests = items })
   if not resp then return nil, rerr end
+  local malformed = "resolver for '" .. scheme .. "' returned a malformed response"
+  if not (optional(resp.error, "table") and optional(resp.results, "table")) then
+    return nil, malformed
+  end
   if resp.error then
     return nil, "resolver for '" .. scheme .. "': " .. tostring(resp.error.code)
                 .. ": " .. tostring(resp.error.message)
   end
   local byid = {}
-  for _, r in ipairs(resp.results or {}) do byid[r.id] = r end
+  for _, r in ipairs(resp.results or {}) do
+    if not valid_result(r) then return nil, malformed end
+    byid[r.id] = r
+  end
   return byid
 end
 
@@ -257,11 +293,13 @@ local function group_by_scheme(items)
 end
 
 ---------------------------------------------------------------- commands
+local function is_stored(sha)
+  local data = lib.read_file(object_path(sha))
+  return data ~= nil and lib.sha256_hex(data) == sha
+end
+
 local function store_object(data, sha)
-  local path = object_path(sha)
-  if lib.exists(path) then return end
-  assert(lib.mkdirs(lib.dirname(path)))
-  assert(lib.atomic_write(path, data))
+  if not is_stored(sha) then write_project_file(object_path(sha), data) end
 end
 
 local function prepare(jobname, update)
@@ -280,7 +318,7 @@ local function prepare(jobname, update)
     raws[src] = raws[src] or r.raw
     local entry = old.sources[src]
     if entry and not update then
-      if lib.exists(object_path(entry.sha256)) then
+      if is_stored(entry.sha256) then
         entry.source = entry.source or raws[src]
         new.sources[src] = entry
       else
@@ -342,7 +380,7 @@ local function prepare(jobname, update)
     return 1
   end
   local text = lib.json_encode(new, true) .. "\n"
-  if lib.read_file(LOCK) ~= text then assert(lib.atomic_write(LOCK, text)) end
+  if lib.read_file(LOCK) ~= text then write_project_file(LOCK, text) end
   write_map(new, requests)
   local changed = #todo
   print(string.format("pdfannex: %d source(s) locked, %d resolved", #requests, changed))
@@ -427,7 +465,7 @@ if cmd == "--version" then print("pdfannex " .. package_version()); os.exit(0) e
 if not cmd or cmd == "--help" or cmd == "-h" then print(USAGE); os.exit(cmd and 0 or 1) end
 if cmd == "init" then
   if lib.read_file(LOCK) then print("pdfannex: " .. LOCK .. " already exists"); os.exit(0) end
-  assert(lib.atomic_write(LOCK, lib.json_encode({ schema = 1, sources = {} }, true) .. "\n"))
+  write_project_file(LOCK, lib.json_encode({ schema = 1, sources = {} }, true) .. "\n")
   print("pdfannex: created " .. LOCK .. "; run LaTeX, then 'pdfannex prepare'")
   os.exit(0)
 end
