@@ -1,9 +1,20 @@
 # pdfannex
 
+[![CI](https://github.com/nocona71/pdfannex/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nocona71/pdfannex/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnocona71%2Fpdfannex%2Fmain%2F.release-please-manifest.json&query=%24%5B'.'%5D&label=version&prefix=v&color=blue)](https://github.com/nocona71/pdfannex/releases/latest)
+[![License: LPPL 1.3c](https://img.shields.io/badge/license-LPPL%201.3c-green)](LICENSE)
+[![Engines](https://img.shields.io/badge/engines-pdfLaTeX%20%7C%20LuaLaTeX%20%7C%20XeLaTeX-informational)](#install)
+[![No shell-escape](https://img.shields.io/badge/shell--escape-not%20required-success)](spec/05-localization-policies-and-compat.md#shell-escape-policy)
+[![Offline rebuilds](https://img.shields.io/badge/annex%20inputs-locked%20%26%20offline-success)](#locked-reproducible-inputs-optional)
+
 LaTeX package for including PDFs as annexes (via `pdfpages`) with bookmarks,
 hyperlinks, an automatic list of annexes and cross references. Works with
 pdfLaTeX, LuaLaTeX and XeLaTeX. The package also includes a TeXLua CLI and
 Resolver Protocol 1 for locking reproducible annex inputs.
+
+Lock your annexes once, and later builds use exactly the same annex PDFs, without
+access to their original sources. This covers the annex inputs, not a
+bit-identical output document.
 
 ## Install
 
