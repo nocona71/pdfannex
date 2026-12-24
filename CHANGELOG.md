@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.7.5...pdfannex-v0.8.0) (2026-12-24)
+
+
+### Features
+
+* add \annexlink for custom annex link text ([a699eb4](https://github.com/nocona71/pdfannex/commit/a699eb4d5d23fac277133863331dc144359e6315))
+* add \annexlink for custom annex link text ([200433a](https://github.com/nocona71/pdfannex/commit/200433a20f24f380975cf812734b9334c88eb96b))
+* add one-step install script and user-focused README ([c450cb4](https://github.com/nocona71/pdfannex/commit/c450cb40c314e5070e832a7b3bfb008f4c7197e1))
+* add one-step install script and user-focused README ([67551e4](https://github.com/nocona71/pdfannex/commit/67551e46b237de16a120aa51708f78bd8e582385))
+* confirm inside the install script and document manual installation ([1d4cd31](https://github.com/nocona71/pdfannex/commit/1d4cd317ac9761936f63fca52d06ab59a04b2807))
+* confirm inside the install script and document manual installation ([d09dc1f](https://github.com/nocona71/pdfannex/commit/d09dc1f9f8760263b6cbe1d574f0ddfb346087da))
+
+
+### Bug Fixes
+
+* attach release assets automatically and document installation ([eedd0a8](https://github.com/nocona71/pdfannex/commit/eedd0a8fa2e24430ad0c934176e62768b2a98595))
+* attach release assets automatically and document installation ([981a100](https://github.com/nocona71/pdfannex/commit/981a10070cfb8e248525f990e5e4ef539ec5fc90))
+* keep the manual inside the margins and stabilise the e2e container size ([884c77b](https://github.com/nocona71/pdfannex/commit/884c77b8970caa067397495415eac90aca0c6bf2))
+
 ## [0.7.5](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.7.4...pdfannex-v0.7.5) (2026-12-19)
 
 
