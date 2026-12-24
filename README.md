@@ -7,8 +7,9 @@ Resolver Protocol 1 for locking reproducible annex inputs.
 
 ## Install
 
-pdfannex is not on CTAN yet, so `tlmgr install pdfannex` does not work. Install
-the latest release into your user TeX tree (`TEXMFHOME`, no `sudo`) instead.
+pdfannex is currently not on CTAN, so `tlmgr install pdfannex` does not work. It
+is distributed only through GitHub releases. Install the latest release into your
+user TeX tree (`TEXMFHOME`, no `sudo`).
 This needs TeX Live, bash, curl, `unzip` and `zipinfo`. The same commands
 upgrade an existing installation.
 
