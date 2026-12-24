@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.8.1...pdfannex-v0.9.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* a document that passes an unknown `layout` or `pagination` value used to build and now stops with an error.
+
+### Bug Fixes
+
+* refuse an unknown layout or pagination value, and align the docs ([#72](https://github.com/nocona71/pdfannex/issues/72)) ([faed957](https://github.com/nocona71/pdfannex/commit/faed957f711eb2b700d20c94fe22b0bdc35811b8))
+
 ## [0.8.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.8.0...pdfannex-v0.8.1) (2026-12-24)
 
 
