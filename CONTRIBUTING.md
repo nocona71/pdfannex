@@ -2,13 +2,21 @@
 
 ## Setup
 
-Open the repository in the devcontainer; it has the tools and runs `make check`
-once. Its Docker access needs a Docker daemon on the host and grants the
-container access to that daemon.
-
-Without the devcontainer you need TeX Live with pdfLaTeX, LuaLaTeX, XeLaTeX,
+Open the repository in the devcontainer (see below). Without the devcontainer you need TeX Live with pdfLaTeX, LuaLaTeX, XeLaTeX,
 `latexmk` and `l3build`, plus Python 3, Poppler (`pdfinfo`, `pdftotext`) and
 `shellcheck`.
+
+### Devcontainer
+
+The devcontainer gives everyone the same Ubuntu 24.04 environment, with TeX Live
+and the build, test and lint tools, so nothing has to be installed on the host.
+It runs `make check` once after it is created.
+
+- Shell history, the `gh` login, SSH keys, VS Code user data and Copilot chats
+  and sessions are kept in named Docker volumes, so they survive a rebuild.
+- It uses the host's Docker daemon (decision 0021). This needs a running daemon
+  and gives the container effectively host-level privileges.
+- After changing `.devcontainer/Dockerfile`, rebuild the container.
 
 ## Build and test
 
@@ -43,9 +51,10 @@ against this repository as a sibling checkout.
 
 ## Changes
 
-- Branch from `main` and open a pull request.
+- Branch from `main` and open a pull request. Pull requests are squash-merged.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`,
-  `fix:`, `docs:`, `test:`, `ci:`, `chore:`, `refactor:`).
+  `fix:`, `docs:`, `test:`, `ci:`, `chore:`, `refactor:`) for the pull request
+  title; it becomes the commit on `main` and the release note.
 - Record design and process decisions in
   [`docs/decisions/`](docs/decisions/README.md) and update its table.
 - Do not edit version numbers or `CHANGELOG.md`; the release pull request does.
