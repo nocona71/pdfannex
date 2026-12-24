@@ -9,9 +9,35 @@ Resolver Protocol 1 for locking reproducible annex inputs.
 
 pdfannex is currently not on CTAN, so `tlmgr install pdfannex` does not work. It
 is distributed only through GitHub releases. Install the latest release into your
-user TeX tree (`TEXMFHOME`, no `sudo`).
-This needs TeX Live, bash, curl, `unzip` and `zipinfo`. The same commands
-upgrade an existing installation.
+user TeX tree (`TEXMFHOME`, no `sudo`). This needs TeX Live, bash, curl, `unzip`
+and `zipinfo`. The same commands upgrade an existing installation.
+
+Unpack the release archive into your user TeX tree yourself:
+
+```bash
+curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
+curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+texmf="$(kpsewhich -var-value=TEXMFHOME)"
+unzip pdfannex.tds.zip -d "$texmf"    # to upgrade, remove the old files first
+mktexlsr "$texmf"
+kpsewhich pdfannex.sty                # prints the installed path
+```
+
+Run the CLI with `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`.
+
+To remove a manual installation:
+
+```bash
+texmf="$(kpsewhich -var-value=TEXMFHOME)"
+rm -r "$texmf/tex/latex/pdfannex" "$texmf/doc/latex/pdfannex" "$texmf/scripts/pdfannex"
+rm "$texmf/doc/man/man1/pdfannex.1"
+mktexlsr "$texmf"
+```
+
+### Install script
+
+If you would rather not unpack it by hand, there is a script:
 
 ```bash
 curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash
@@ -29,30 +55,6 @@ The script also adds the `pdfannex` command to `~/.local/bin`; put that
 directory on your `PATH` if it is not there already. To uninstall (also delete
 `~/.local/bin/pdfannex`), or to install a CI build, see the
 [manual install guide](docs/manual-native-texlive-sanity-check.md).
-
-### Manual installation
-
-If you prefer not to run a script, unpack the release archive into your user TeX
-tree yourself:
-
-```bash
-curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
-texmf="$(kpsewhich -var-value=TEXMFHOME)"
-unzip pdfannex.tds.zip -d "$texmf"    # to upgrade, remove the old files first
-mktexlsr "$texmf"
-kpsewhich pdfannex.sty                # prints the installed path
-```
-
-Run the CLI with `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`.
-
-To remove a manual installation:
-
-```bash
-texmf="$(kpsewhich -var-value=TEXMFHOME)"
-rm -r "$texmf/tex/latex/pdfannex" "$texmf/doc/latex/pdfannex" "$texmf/scripts/pdfannex"
-rm "$texmf/doc/man/man1/pdfannex.1"
-mktexlsr "$texmf"
-```
 
 The install script does not overwrite or remove manually unpacked files, so
 remove them before switching to it.
@@ -123,11 +125,23 @@ reference resolver and a starting point for your own.
 - [Releases](https://github.com/nocona71/pdfannex/releases)
 - [Specification](spec/index.md)
 
+## How this package is made
+
+pdfannex is written with AI assistance. Every release is reviewed by the
+maintainer before it is tagged, the package is tested against pdfLaTeX,
+LuaLaTeX and XeLaTeX, and the documentation is checked against the implemented
+behaviour — the current audit is in
+[docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md).
+
+Release artifacts are published with a `SHA256SUMS` file so you can verify what
+you downloaded. The package is not on CTAN; it was submitted once and the
+maintainer chose to address the reviewers' points before submitting again.
+
 ## Maintainer
 
 pdfannex is written and maintained by Toni Incog. Questions, bug reports and
 patches belong in the [issue tracker](https://github.com/nocona71/pdfannex/issues),
-where they get a reply.
+where they get a reply within a few days.
 
 ## Contributing
 
