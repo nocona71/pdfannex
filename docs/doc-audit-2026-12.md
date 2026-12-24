@@ -68,7 +68,7 @@ exercised in a compiling document.
 | `update` | yes | matches |
 | `status` | yes | matches |
 | `verify` | yes | matches |
-| **not documented** | `--version` | **implemented but undocumented** — absent from both the manual and `doc/pdfannex.1`; present in the CLI's own `USAGE` output only |
+| **not documented** | `--version` | **implemented but undocumented** — absent from both the manual and `doc/pdfannex.1`; and absent from the CLI's own `USAGE` text too, though `--help` prints it |
 | **not documented** | `--help`, `-h` | **implemented but undocumented** — as above |
 
 ## Findings
@@ -99,7 +99,9 @@ came out as "documented but absent".
    finding 2, because the two documented values differ less visibly in output.
 
 4. **`--version`, `--help` and `-h` appear in neither the manual nor the man
-   page.** Small, and the easiest of the four to close.
+   page, nor in the CLI's own `USAGE` text** — which `--help` itself prints, so
+   the help output does not list the flag that produced it. Small, and the
+   easiest of the four to close.
 
 ## Verdict on CTAN condition 2
 
