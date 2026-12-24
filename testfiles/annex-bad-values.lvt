@@ -1,0 +1,11 @@
+\documentclass{article}
+\usepackage{pdfannex}
+\input{regression-test}
+\begin{document}
+\START
+% An unrecognised value for a value-taking key must be refused, the way an
+% unrecognised key already is. Silently rendering as the default produces
+% output that looks deliberate.
+\includeannex[label=bad-layout,layout=footersafe]{a1.pdf}{Bad layout}
+\includeannex[label=bad-pagination,pagination=continous]{a1.pdf}{Bad pagination}
+\end{document}
