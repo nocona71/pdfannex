@@ -55,3 +55,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0048 | [Ship the install script with each release](0048-release-install-script.md) | partly superseded by 0049 |
 | 0049 | [Confirm inside the install script](0049-confirm-inside-install-script.md) | accepted |
 | 0050 | [Remove the predecessor style and spike scripts](0050-remove-legacy-and-spike.md) | accepted |
+| 0051 | [Relative links in the README](0051-relative-readme-links.md) | accepted |
