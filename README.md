@@ -133,6 +133,12 @@ the [security specification](spec/11-security-and-pdf-limitations.md).
 - [Releases](https://github.com/nocona71/pdfannex/releases)
 - [Specification](spec/index.md)
 
+## Maintainer
+
+pdfannex is written and maintained by Toni Incog. Questions, bug reports and
+patches belong in the [issue tracker](https://github.com/nocona71/pdfannex/issues),
+where they get a reply.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md)
