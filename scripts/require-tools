@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The dependency map: what each make target needs. Fails before any work starts.
+set -euo pipefail
+
+engines="pdflatex lualatex xelatex"
+files=""
+case "${1:-}" in
+  test-fast) tools="python3 texlua l3build unzip zip zipinfo" ;;
+  test)      tools="l3build $engines" ;;
+  smoke)     tools="$engines pdfinfo" ;;
+  doc)       tools="l3build pdflatex"; files="pdfpages.sty bookmark.sty" ;;
+  package)   tools="l3build pdflatex zip"; files="pdfpages.sty bookmark.sty" ;;
+  e2e)       tools="l3build $engines latexmk kpsewhich texlua pdfinfo pdftotext unzip zip"
+             files="pdfpages.sty bookmark.sty" ;;
+  check)     tools="python3 texlua kpsewhich l3build $engines latexmk pdfinfo pdftotext pdftoppm shellcheck unzip zip zipinfo"
+             files="pdfpages.sty bookmark.sty scrlttr2.cls memoir.cls pzdr.tfm" ;;
+  *) echo "usage: require-tools <check|test|test-fast|smoke|doc|package|e2e>" >&2; exit 2 ;;
+esac
+
+missing=()
+for tool in $tools; do
+  command -v "$tool" >/dev/null || missing+=("$tool")
+done
+for file in $files; do
+  # Without kpsewhich the missing tool is already reported.
+  if command -v kpsewhich >/dev/null; then
+    kpsewhich "$file" >/dev/null || missing+=("$file")
+  fi
+done
+
+if ((${#missing[@]})); then
+  echo "make $1: missing: ${missing[*]}" >&2
+  echo "Use the devcontainer, or install them (see CONTRIBUTING.md)." >&2
+  exit 1
+fi
