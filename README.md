@@ -14,9 +14,28 @@ See \annexref{cv} on page \annexpageref{cv}.
 
 Run LaTeX twice to resolve references.
 
-> Status: CTAN ready, but not available on CTAN yet. `make package` builds the
-> CTAN and TDS archives; install the TDS archive into your TeX tree as
-> described in the [manual install guide](docs/manual-native-texlive-sanity-check.md).
+## Install
+
+pdfannex is not on CTAN yet, so `tlmgr install pdfannex` does not work. Install
+the latest release into your user TeX tree (`TEXMFHOME`, no `sudo`) instead.
+This needs TeX Live, bash, curl, `unzip` and `zipinfo`. The same commands
+upgrade an existing installation.
+
+```bash
+tmp=$(mktemp -d)
+base=https://github.com/nocona71/pdfannex/releases/latest/download
+curl -fsSL --output-dir "$tmp" -O "$base/pdfannex.tds.zip" -O "$base/install-texmfhome-tds.sh" &&
+{
+  # Remove a prior installation; "no recorded installation" is expected the first time.
+  bash "$tmp/install-texmfhome-tds.sh" uninstall pdfannex || true
+  bash "$tmp/install-texmfhome-tds.sh" install "$tmp/pdfannex.tds.zip"
+}
+```
+
+The installer does not add the CLI to `PATH`; run it with
+`texlua "$(kpsewhich -format=texmfscripts pdfannex)"`. To uninstall, or to
+install a CI build, see the
+[manual install guide](docs/manual-native-texlive-sanity-check.md).
 
 **Warning:** annex pages are scaled to fit the host sheet (aspect ratio and orientation preserved). Source pages smaller than the sheet, such as A5 in an A4 document, are enlarged; larger pages are shrunk.
  See `doc/pdfannex-doc.tex` for options.

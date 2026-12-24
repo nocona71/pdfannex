@@ -2,7 +2,8 @@
 
 ## Manual release flow
 
-Publishing a GitHub Release does not trigger CTAN packaging or submission. To
+Release Please builds and attaches the CTAN and TDS archives to each GitHub
+Release it creates, but never submits them to CTAN. To
 prepare or submit a release, manually run **Actions → Build and submit CTAN
 release** on `main`, selecting the published release tag. The workflow checks
 the tag against `VERSION`, runs the release checks, builds and attaches the
