@@ -13,10 +13,13 @@ This needs TeX Live, bash, curl, `unzip` and `zipinfo`. The same commands
 upgrade an existing installation.
 
 ```bash
-curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh
-less install-latest.sh   # read it before running it
-bash install-latest.sh
+curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash
 ```
+
+The script shows its code (press `q` to leave) and asks before changing
+anything. That prompt cannot protect you from a tampered script; to check it
+before any of it runs, download it with `curl -fsSLO`, read it, then run
+`bash install-latest.sh`.
 
 In a clone of this repository, `make install-release` does the same. A first
 installation prints "no recorded installation", which is expected.
@@ -24,7 +27,34 @@ installation prints "no recorded installation", which is expected.
 The script also adds the `pdfannex` command to `~/.local/bin`; put that
 directory on your `PATH` if it is not there already. To uninstall (also delete
 `~/.local/bin/pdfannex`), or to install a CI build, see the
-[manual install guide](docs/manual-native-texlive-sanity-check.md).
+[manual install guide](https://github.com/nocona71/pdfannex/blob/main/docs/manual-native-texlive-sanity-check.md).
+
+### Manual installation
+
+If you prefer not to run a script, unpack the release archive into your user TeX
+tree yourself:
+
+```bash
+curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
+texmf="$(kpsewhich -var-value=TEXMFHOME)"
+unzip pdfannex.tds.zip -d "$texmf"    # to upgrade, remove the old files first
+mktexlsr "$texmf"
+kpsewhich pdfannex.sty                # prints the installed path
+```
+
+Run the CLI with `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`.
+
+To remove a manual installation:
+
+```bash
+texmf="$(kpsewhich -var-value=TEXMFHOME)"
+rm -r "$texmf/tex/latex/pdfannex" "$texmf/doc/latex/pdfannex" "$texmf/scripts/pdfannex"
+rm "$texmf/doc/man/man1/pdfannex.1"
+mktexlsr "$texmf"
+```
+
+The install script does not overwrite or remove manually unpacked files, so
+remove them before switching to it.
 
 ## Quick start
 
@@ -47,7 +77,7 @@ LuaLaTeX and XeLaTeX work too.
 
 Annex pages are scaled to fit your sheet, keeping aspect ratio and orientation:
 smaller pages (A5 in an A4 document) are enlarged and larger ones are shrunk.
-The manual, [`doc/pdfannex-doc.tex`](doc/pdfannex-doc.tex), describes all
+The manual, [`doc/pdfannex-doc.tex`](https://github.com/nocona71/pdfannex/blob/main/doc/pdfannex-doc.tex), describes all
 options and commands.
 
 ## Locked, reproducible inputs (optional)
@@ -90,7 +120,7 @@ reference resolver and a starting point for your own.
 ## More information
 
 - [Releases](https://github.com/nocona71/pdfannex/releases)
-- [Specification](spec/index.md) (v0.1 baseline contract)
+- [Specification](https://github.com/nocona71/pdfannex/blob/main/spec/index.md) (v0.1 baseline contract)
 
 ## Development
 
@@ -98,7 +128,7 @@ Development: `make test-fast` runs the focused core packaging and TDS-installer 
 
 Publishing a GitHub Release does not submit it to CTAN. Prepare or submit a
 release manually from **Actions → Build and submit CTAN release**; see the
-[CTAN release guide](docs/ctan-releases.md).
+[CTAN release guide](https://github.com/nocona71/pdfannex/blob/main/docs/ctan-releases.md).
 
 The devcontainer includes Docker-outside-of-Docker for running Docker-based
 checks locally; it requires a Docker daemon on the host and grants the

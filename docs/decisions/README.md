@@ -52,4 +52,5 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0045 | [Attach release assets automatically](0045-attach-release-assets-automatically.md) | accepted |
 | 0046 | [Add custom text to annex hyperlinks](0046-custom-annex-link-text.md) | accepted |
 | 0047 | [No overfull boxes in generated PDFs](0047-no-overfull-boxes-in-pdfs.md) | accepted |
-| 0048 | [Ship the install script with each release](0048-release-install-script.md) | accepted |
+| 0048 | [Ship the install script with each release](0048-release-install-script.md) | partly superseded by 0049 |
+| 0049 | [Confirm inside the install script](0049-confirm-inside-install-script.md) | accepted |

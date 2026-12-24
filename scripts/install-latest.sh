@@ -23,10 +23,24 @@ add_launcher() {
   esac
 }
 
+confirm() {
+  local answer
+  if ! { : < /dev/tty; } 2>/dev/null; then
+    echo "install-latest.sh: no terminal to confirm on; pass --yes to skip" >&2
+    exit 1
+  fi
+  # Shown from memory, because a piped script has no file to open.
+  declare -f main add_launcher | if command -v less >/dev/null; then less; else cat; fi
+  printf 'This installs the latest pdfannex release as shown. Run it? [y/N] ' > /dev/tty
+  read -r answer < /dev/tty
+  [[ "$answer" == [yY] ]] || { echo "Nothing was changed."; exit 1; }
+}
+
 # A function, so that a truncated download piped into bash runs nothing.
 main() {
   local base=https://github.com/nocona71/pdfannex/releases/latest/download
   local file
+  [[ "${1:-}" == --yes ]] || confirm
   tmp="$(mktemp -d)"
   trap 'rm -rf -- "$tmp"' EXIT
 
