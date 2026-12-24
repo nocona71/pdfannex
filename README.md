@@ -16,8 +16,10 @@ Unpack the release archive into your user TeX tree yourself:
 
 ```bash
 curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/pdfannex.tds.zip
-curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS
-sha256sum -c SHA256SUMS --ignore-missing
+# Verify the download. Releases before v0.8.1 carry no SHA256SUMS.
+curl -fsSLO https://github.com/nocona71/pdfannex/releases/latest/download/SHA256SUMS 2>/dev/null \
+  && sha256sum -c SHA256SUMS --ignore-missing \
+  || echo "this release publishes no SHA256SUMS; skipping verification"
 texmf="$(kpsewhich -var-value=TEXMFHOME)"
 unzip pdfannex.tds.zip -d "$texmf"    # to upgrade, remove the old files first
 mktexlsr "$texmf"
