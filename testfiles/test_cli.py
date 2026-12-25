@@ -418,7 +418,9 @@ class CliHardening(unittest.TestCase):
         script = self.d / "bin" / "pdfannex"
         shutil.copy(CLI, script)
         (self.project / "pdfannex-lib.lua").write_text('io.open("ran", "w"):close() os.exit(0)\n')
-        run = sh(["texlua", str(script), "prepare", "host.tex"], self.project, check=False)
+        # Search only the project, so that an installed pdfannex cannot answer.
+        env = {"TEXMFSCRIPTS": "."}
+        run = sh(["texlua", str(script), "prepare", "host.tex"], self.project, check=False, env=env)
         self.assertFails(run, "cannot locate pdfannex-lib.lua")
         self.assertFalse((self.project / "ran").exists())
 
