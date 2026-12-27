@@ -240,7 +240,7 @@ function M.atomic_write(path, data)
   local source, destination = windows_path(tmp), windows_path(path)
   -- Windows .NET rejects a null backup path here, even when both files exist.
   -- A unique sibling backup preserves atomic replacement; remove it after success.
-  local command = "$source=" .. powershell_quote(source) .. ";$destination="
+  local command = "$ProgressPreference='SilentlyContinue';$source=" .. powershell_quote(source) .. ";$destination="
     .. powershell_quote(destination) .. ";$backup=$destination+'.'+[guid]::NewGuid().ToString()+'.bak';"
     .. "[IO.File]::Replace($source,$destination,$backup);[IO.File]::Delete($backup)"
   local replaced, code = M.run_process({
@@ -319,6 +319,17 @@ local function quote_windows_arg(s)
   return table.concat(quoted)
 end
 
+-- LuaTeX's os.execute returns one number instead of Lua's three values: the
+-- exit status on Windows, the undecoded wait status elsewhere.
+local function process_result(ok, why, code)
+  if type(ok) ~= "number" then return ok == true, code or why end
+  if ok == 0 then return true, 0 end
+  if windows or ok < 0 then return false, ok end
+  local signal = ok % 128
+  if signal ~= 0 then return false, 128 + signal end
+  return false, ok // 256
+end
+
 local function run_windows_process(command, input, output)
   local args = {}
   for i = 2, #command do
@@ -331,7 +342,8 @@ local function run_windows_process(command, input, output)
     output = output,
   })
   local hex = request:gsub(".", function(c) return string.format("%02x", c:byte()) end)
-  local bootstrap = "$h='" .. hex .. "'"
+  -- Without the first setting, PowerShell writes progress records to stderr as XML.
+  local bootstrap = "$ProgressPreference='SilentlyContinue';$h='" .. hex .. "'"
     .. ";$b=New-Object byte[] ([int]($h.Length/2))"
     .. ";for($i=0;$i -lt $h.Length;$i+=2){$b[$i/2]=[Convert]::ToByte($h.Substring($i,2),16)}"
     .. ";$spec=ConvertFrom-Json ([Text.Encoding]::UTF8.GetString($b))"
@@ -344,6 +356,9 @@ local function run_windows_process(command, input, output)
     .. ";$psi.Arguments=[string]$spec.arguments"
     .. ";$p=New-Object System.Diagnostics.Process"
     .. ";$p.StartInfo=$psi"
+    -- On a UTF-8 console .NET would start the child's input with a byte order mark.
+    .. ";if([Console]::InputEncoding.GetPreamble().Length -gt 0)"
+    .. "{[Console]::InputEncoding=New-Object System.Text.UTF8Encoding $false}"
     .. ";[void]$p.Start();$copy=$null"
     .. ";if($null -ne $spec.output){$out=[IO.File]::Create([string]$spec.output)"
     .. ";$copy=$p.StandardOutput.BaseStream.CopyToAsync($out)}"
@@ -351,10 +366,9 @@ local function run_windows_process(command, input, output)
     .. ";$infile.CopyTo($p.StandardInput.BaseStream);$infile.Dispose();$p.StandardInput.Close()}"
     .. ";$p.WaitForExit();if($null -ne $copy){$copy.Wait();$out.Dispose()}"
     .. ";exit $p.ExitCode}catch{[Console]::Error.WriteLine($_);exit 1}"
-  local ok, why, code = os.execute(
+  return process_result(os.execute(
     "powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand "
-      .. powershell_encode(bootstrap))
-  return ok == true or ok == 0, code or why
+      .. powershell_encode(bootstrap)))
 end
 
 function M.run_process(command, input, output)
@@ -366,8 +380,7 @@ function M.run_process(command, input, output)
   local cmd = table.concat(quoted, " ")
   if input then cmd = cmd .. " < " .. quote_arg(input) end
   if output then cmd = cmd .. " > " .. quote_arg(output) end
-  local ok, why, code = os.execute(cmd)
-  return ok == true or ok == 0, code or why
+  return process_result(os.execute(cmd))
 end
 
 function M.find_resolver(name)
