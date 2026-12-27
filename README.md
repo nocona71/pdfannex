@@ -63,8 +63,8 @@ If you would rather not unpack it by hand, there is a script:
 curl -fsSL https://github.com/nocona71/pdfannex/releases/latest/download/install-latest.sh | bash
 ```
 
-The script shows its code (press `q` to leave) and asks before changing
-anything. That prompt cannot protect you from a tampered script; to check it
+The script first checks that everything pdfannex needs is installed. It then
+shows its code (press `q` to leave) and asks before changing anything. That prompt cannot protect you from a tampered script; to check it
 before any of it runs, download it with `curl -fsSLO`, read it, then run
 `bash install-latest.sh`.
 
