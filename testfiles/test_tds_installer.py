@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -125,6 +126,55 @@ class TdsInstaller(unittest.TestCase):
         self.assertIn("symlinked manifest directory", result.stderr)
         self.assertEqual(list(outside.iterdir()), [])
         self.assertFalse((self.texmfhome / "tex/latex/pdfannex/pdfannex.sty").exists())
+
+
+class InstallLatest(unittest.TestCase):
+    """The piped script checks what pdfannex needs before it does anything."""
+
+    TOOLS = ("curl", "unzip", "zipinfo", "kpsewhich", "mktexlsr", "texlua", "latexmk")
+
+    def run_without(self, *missing, packages=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            bindir = work / "bin"
+            bindir.mkdir()
+            for tool in self.TOOLS:
+                if tool not in missing:
+                    # Only kpsewhich gets as far as answering; a download fails.
+                    body = "exit 1\n" if tool == "curl" else "exit 0\n"
+                    if tool == "kpsewhich":
+                        body = "".join(f'[ "$1" = {p}.sty ] && exit 1\n' for p in packages) + "exit 0\n"
+                    (bindir / tool).write_text("#!/bin/sh\n" + body)
+                    (bindir / tool).chmod(0o755)
+            for tool in ("mktemp", "rm", "sh"):
+                (bindir / tool).symlink_to(shutil.which(tool))
+            run = subprocess.run(
+                [shutil.which("bash"), "-s", "--", "--yes"],
+                input=(ROOT / "scripts/install-latest.sh").read_text(),
+                env={"PATH": str(bindir), "HOME": str(work)}, cwd=work,
+                capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual([p.name for p in work.iterdir()], ["bin"])
+            return run.stderr
+
+    def test_everything_missing_is_named_at_once(self):
+        shown = self.run_without("curl", "texlua", packages=("pdfpages",))
+        for text in ("Missing: curl\n", "Missing: texlua (part of TeX Live)\n",
+                     "Missing: LaTeX package pdfpages\n", "Nothing was changed."):
+            self.assertIn(text, shown)
+        self.assertEqual(shown.count("Missing:"), 3, shown)
+
+    def test_no_tex_installation(self):
+        shown = self.run_without("kpsewhich", "mktexlsr", "texlua")
+        self.assertEqual(shown.count("part of TeX Live"), 3, shown)
+
+    def test_latexmk_is_optional(self):
+        shown = self.run_without("latexmk")
+        self.assertNotIn("Missing:", shown)
+        self.assertIn("latexmk was not found. It is optional", shown)
+
+    def test_nothing_to_report(self):
+        self.assertEqual(self.run_without(), "")
 
 
 if __name__ == "__main__":
