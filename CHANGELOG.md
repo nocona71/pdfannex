@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.9.1...pdfannex-v0.10.0) (2026-12-27)
+
+
+### Features
+
+* check prerequisites before installing ([#84](https://github.com/nocona71/pdfannex/issues/84)) ([4f5a853](https://github.com/nocona71/pdfannex/commit/4f5a853df6aab1018d26633cdd5314057c32b294))
+* let pdfannex init set up latexmk ([#82](https://github.com/nocona71/pdfannex/issues/82)) ([d80b73a](https://github.com/nocona71/pdfannex/commit/d80b73a2a047ec292333dae9862523d180db1223))
+
 ## [0.9.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.9.0...pdfannex-v0.9.1) (2026-12-27)
 
 
