@@ -313,6 +313,54 @@ class CliProcess(unittest.TestCase):
         run = cli(self.project, "prepare", "host.tex", env=env)
         self.assertIn("1 source(s) locked", run.stdout)
 
+    def run_mock_resolver(self, body):
+        bin_dir = self.d / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "pdfannex-resolver-mock").write_text(body)
+        write_requests(self.project, "pdfannex://mock/1")
+        env = {
+            "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
+            "PDFANNEX_TEST_REQUEST": str(self.d / "request"),
+        }
+        return cli(self.project, "prepare", "host.tex", check=False, env=env)
+
+    def use_utf8_console(self):
+        """.NET adds a byte order mark to redirected input on such a console."""
+        if os.name != "nt":
+            return
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        previous = kernel32.GetConsoleCP()
+        self.assertTrue(kernel32.SetConsoleCP(65001), "no console to configure")
+        self.addCleanup(kernel32.SetConsoleCP, previous)
+
+    def test_resolver_receives_only_the_json_request(self):
+        self.use_utf8_console()
+        self.run_mock_resolver(
+            'local file = assert(io.open(os.getenv("PDFANNEX_TEST_REQUEST"), "wb"))\n'
+            'file:write(io.read("a")); file:close()\n'
+        )
+        request = (self.d / "request").read_bytes()
+        self.assertEqual(request[:1], b"{", request[:20])
+        self.assertEqual(json.loads(request)["operation"], "describe")
+
+    def test_resolver_exit_status_is_reported(self):
+        run = self.run_mock_resolver('io.read("a"); os.exit(3)\n')
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("resolver exited with status 3", run.stderr)
+
+    def test_stderr_has_no_powershell_progress_records(self):
+        run = self.run_mock_resolver('io.read("a"); io.stderr:write("from resolver\\n"); os.exit(3)\n')
+        self.assertIn("from resolver", run.stderr)
+        self.assertNotIn("CLIXML", run.stderr)
+
+    def test_replacing_the_lock_is_silent(self):
+        shutil.copy(ROOT / "testfiles" / "support" / "a1.pdf", self.project / "a1.pdf")
+        write_requests(self.project, "a1.pdf")
+        for command in ("prepare", "update"):
+            with self.subTest(command=command):
+                self.assertEqual(cli(self.project, command, "host.tex").stderr, "")
+
 
 @unittest.skipUnless(shutil.which("texlua"), "texlua missing")
 class CliHardening(unittest.TestCase):
