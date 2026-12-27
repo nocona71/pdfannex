@@ -25,11 +25,17 @@ is run with no arguments, but the exit status is then 1.
 Print the version and exit.
 .SH COMMANDS
 .TP
-.B init
+.BR init " [" \-\-no\-latexmk ]
 Create an empty
 .B pdfannex.lock
 in the current directory. This opts the LaTeX package in to recording source
-requests.
+requests. Also create a
+.B .latexmkrc
+that lets
+.BR latexmk (1)
+run pdfannex, unless
+.B \-\-no\-latexmk
+is given. An existing latexmk configuration is not changed.
 .TP
 .B prepare document.tex
 Resolve requested sources that are not already locked, then update the

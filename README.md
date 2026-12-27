@@ -109,19 +109,26 @@ The CLI stores a copy of each annex PDF, identified by SHA-256, so later builds
 use the same bytes.
 
 ```bash
-pdfannex init                  # once per project; creates pdfannex.lock
+pdfannex init                  # once per project
+latexmk -pdf document.tex      # locks new sources and builds from the copies
+```
+
+`init` creates `pdfannex.lock`, and a `.latexmkrc` that lets `latexmk` run the
+CLI. If the project already has a `latexmk` configuration, `init` leaves it
+alone and prints the lines to add. Without `latexmk`, run the steps yourself:
+
+```bash
 pdflatex document.tex          # records which sources the document uses
 pdfannex prepare document.tex  # locks them into .pdfannex/
 pdflatex document.tex          # builds from the locked copies
 ```
 
-Keep `pdfannex.lock` and `.pdfannex/` with your project. Afterwards,
+Keep `pdfannex.lock`, `.latexmkrc` and `.pdfannex/` with your project. Afterwards,
 `pdfannex status document.tex` reports changed sources,
 `pdfannex update document.tex` accepts them and
 `pdfannex verify document.tex` checks the stored copies.
 
-To have `latexmk` run these steps for you, see the
-[latexmk integration guide](docs/latexmk-integration.md).
+The [latexmk integration guide](docs/latexmk-integration.md) has the details.
 
 Sources other than plain files need a resolver, a TeXLua script named
 `pdfannex-resolver-SCHEME` on `PATH` or in the TeX scripts tree.

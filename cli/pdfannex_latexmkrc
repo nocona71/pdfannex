@@ -10,6 +10,12 @@ for my $command (\$pdflatex, \$lualatex, \$xelatex) {
 sub pdfannex_latexmk_run {
     my (@args) = @_;
     my $status = system('pdfannex', @args);
+    if ($status == -1) {
+        # Installed without the pdfannex command: run the script itself.
+        my $script = `kpsewhich -format=texmfscripts pdfannex`;
+        $script =~ s/\r?\n\z//;
+        $status = system('texlua', $script, @args) if $script;
+    }
     die "pdfannex latexmk integration: cannot run pdfannex: $!\n"
         if $status == -1;
     if ($status != 0) {
@@ -30,7 +36,7 @@ sub pdfannex_latexmk_read {
 }
 
 push @{$hooks{before_xlatex}}, sub {
-    pdfannex_latexmk_run('init') unless -f 'pdfannex.lock';
+    pdfannex_latexmk_run('init', '--no-latexmk') unless -f 'pdfannex.lock';
 };
 
 push @{$hooks{after_xlatex_analysis}}, sub {

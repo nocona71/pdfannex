@@ -268,6 +268,30 @@ class CliProcess(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_init_enables_latexmk_only_where_nothing_is_configured(self):
+        rc = self.project / ".latexmkrc"
+        self.assertIn("pdfannex_latexmkrc", rc.read_text())
+        generated = rc.read_bytes()
+        self.assertIn("already exists", cli(self.project, "init").stdout)
+        self.assertEqual(rc.read_bytes(), generated)
+        for name in (".latexmkrc", "latexmkrc"):
+            with self.subTest(name=name):
+                rc.unlink(missing_ok=True)
+                own = self.project / name
+                own.write_text("$pdf_mode = 4;\n")
+                run = cli(self.project, "init")
+                self.assertIn(f"to build with latexmk, add this to {name}:", run.stdout)
+                self.assertIn("pdfannex_latexmkrc", run.stdout)
+                self.assertEqual(own.read_text(), "$pdf_mode = 4;\n")
+                own.unlink()
+                self.assertFalse(rc.exists())
+
+    def test_init_can_leave_latexmk_alone(self):
+        (self.project / ".latexmkrc").unlink()
+        cli(self.project, "init", "--no-latexmk")
+        self.assertFalse((self.project / ".latexmkrc").exists())
+        self.assertNotEqual(cli(self.project, "init", "--nonsense", check=False).returncode, 0)
+
     def test_file_source_with_path_spaces(self):
         shutil.copy(ROOT / "testfiles" / "support" / "a1.pdf", self.project / "a1.pdf")
         write_requests(self.project, "a1.pdf")
@@ -360,6 +384,68 @@ class CliProcess(unittest.TestCase):
         for command in ("prepare", "update"):
             with self.subTest(command=command):
                 self.assertEqual(cli(self.project, command, "host.tex").stderr, "")
+
+
+@unittest.skipUnless(NEEDS and shutil.which("latexmk"), "TeX tools or latexmk missing")
+class PlainLatexmk(unittest.TestCase):
+    """`pdfannex init` is the only setup that `latexmk` needs."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name)
+        self.project = self.d / "project"
+        self.project.mkdir()
+        shutil.copy(ROOT / "testfiles" / "support" / "a1.pdf", self.project / "a.pdf")
+        (self.project / "host.tex").write_text(HOST % "a.pdf")
+        self.bin = self.d / "bin"
+        self.bin.mkdir()
+        # Without a pdfannex command that this machine may have.
+        path = [d for d in os.environ["PATH"].split(os.pathsep) if not (Path(d) / "pdfannex").exists()]
+        self.env = {"PATH": os.pathsep.join([str(self.bin), *path])}
+
+    def fake_kpsewhich(self, found):
+        script = self.bin / "kpsewhich"
+        script.write_text(
+            "#!/bin/sh\n"
+            'case "$*" in\n'
+            f'  "-format=texmfscripts pdfannex"*) {"echo " + str(ROOT / "cli") + "/$2" if found else "exit 1"} ;;\n'
+            f'  *) exec {shutil.which("kpsewhich")} "$@" ;;\n'
+            "esac\n")
+        script.chmod(0o755)
+
+    def launcher(self, text):
+        script = self.bin / "pdfannex"
+        script.write_text("#!/bin/sh\n" + text)
+        script.chmod(0o755)
+
+    def latexmk(self):
+        return sh(["latexmk", "-pdf", "-interaction=nonstopmode", "host.tex"],
+                  self.project, check=False, env=self.env)
+
+    def test_init_then_latexmk_locks_the_annex(self):
+        self.fake_kpsewhich(True)
+        self.launcher(f'exec texlua "{CLI}" "$@"\n')
+        cli(self.project, "init")
+        run = self.latexmk()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("a.pdf", (self.project / "pdfannex.lock").read_text())
+        self.assertTrue((self.project / ".pdfannex" / "resolved.tex").exists())
+
+    def test_latexmk_runs_the_cli_without_a_pdfannex_command(self):
+        self.fake_kpsewhich(True)
+        cli(self.project, "init")
+        run = self.latexmk()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("a.pdf", (self.project / "pdfannex.lock").read_text())
+
+    def test_generated_file_does_not_need_pdfannex_installed(self):
+        # A co-author or a build service may have only the .sty file.
+        self.fake_kpsewhich(False)
+        self.launcher("exit 1\n")
+        cli(self.project, "init")
+        run = self.latexmk()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
 @unittest.skipUnless(shutil.which("texlua"), "texlua missing")
