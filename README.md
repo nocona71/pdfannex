@@ -16,6 +16,10 @@ Lock your annexes once, and later builds use exactly the same annex PDFs, withou
 access to their original sources. This covers the annex inputs, not a
 bit-identical output document.
 
+![Three-panel comic showing PDFs from local files, the web, a document store, and other sources being resolved by pdfannex into locked PDFs, so the same annexes appear every time.](docs/images/annexo-pdf-sources.png)
+
+> **pdfannex — All your annexes. Under control.**
+
 ## Install
 
 pdfannex is currently not on CTAN, so `tlmgr install pdfannex` does not work. It
