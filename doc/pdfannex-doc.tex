@@ -289,7 +289,10 @@ summary but exits 1. \texttt{pdfannex -{}-version} prints the version.
 \begin{description}
 \item[\texttt{pdfannex init}]
 Creates an empty \texttt{pdfannex.lock} in the current project and opts the
-package into recording source requests. It takes no project argument.
+package into recording source requests. It also creates a \texttt{.latexmkrc}
+that lets \texttt{latexmk} run the CLI. An existing \texttt{latexmk}
+configuration is not changed; the command then prints the lines to add.
+With \texttt{-{}-no-latexmk}, only the lock is created.
 
 \item[\texttt{pdfannex prepare document.tex}]
 Processes currently recorded source requests. New resolver-backed sources are
@@ -318,16 +321,15 @@ annex source. Without the optional \texttt{latexmk} integration, do not use
 \texttt{pdfannex://} sources: their unresolved-source errors would stop the
 run before later requests are recorded.
 
-An optional project-local \texttt{latexmk} integration automates this
-bootstrap. Add the following to \texttt{.latexmkrc}:
+The project-local \texttt{latexmk} integration automates this bootstrap.
+\texttt{pdfannex init} creates this \texttt{.latexmkrc}; if the project already
+has one, add the lines yourself:
 
 {\small
 \begin{verbatim}
 my $pdfannex_rc = `kpsewhich -format=texmfscripts pdfannex_latexmkrc`;
 $pdfannex_rc =~ s/\r?\n\z//;
-die "pdfannex latexmk integration not found\n"
-    unless $pdfannex_rc && -f $pdfannex_rc;
-require $pdfannex_rc;
+require $pdfannex_rc if $pdfannex_rc && -f $pdfannex_rc;
 \end{verbatim}
 }
 

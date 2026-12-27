@@ -64,3 +64,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0057 | [Include a file name or refuse it by name](0057-file-name-support.md) | accepted |
 | 0058 | [Explain pdfannex with a README comic](0058-readme-comic.md) | accepted |
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
+| 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |

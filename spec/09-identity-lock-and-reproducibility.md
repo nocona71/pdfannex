@@ -220,7 +220,7 @@ In a project that uses the CLI, `pdfannex.sty` writes build-state information su
 <jobname>.pdfannex-requests
 ```
 
-Writing is opt-in: the file is written only if `pdfannex.lock` exists in the working directory. `pdfannex init` creates an empty lock for that purpose. Without a lock, the package writes no extra files.
+Writing is opt-in: the file is written only if `pdfannex.lock` exists in the working directory. `pdfannex init` creates an empty lock for that purpose. Unless called with `--no-latexmk`, it also creates a project-local `.latexmkrc` that loads the integration described below. It MUST NOT change an existing `.latexmkrc` or `latexmkrc`. The generated file MUST do nothing where pdfannex is not installed. Without a lock, the package writes no extra files.
 
 This format is internal.
 
