@@ -1,5 +1,16 @@
 # 0059 Resolvers shell out for HTTPS
 
+> **Corrected 2026-12-27**, after this was merged. The original Context claimed
+> that in a document the socket library "is blocked in LuaTeX's restricted mode
+> and loads only with `--shell-escape`". That was wrong: the library has been off
+> by default since LuaTeX 1.17.0 as the fix for CVE-2023-32668, and either
+> `--socket` or `--shell-escape` re-enables it. The original measurement compared
+> only the default against `--shell-escape` and drew a conclusion the evidence did
+> not support. **The decision is unaffected** — there is still no TLS with either
+> switch — so this is a correction in place rather than a superseding decision.
+> The Context also now records that the silent downgrade is a vendoring artefact
+> which upstream LuaSocket fixed in 2022.
+
 ## Context
 
 Resolver Protocol 1 resolvers are `texlua` programs
@@ -21,9 +32,20 @@ Measured on LuaTeX 1.22 (TeX Live, Linux) on 2026-12-27:
   under `texlua` returns the **301** that host serves on port 80, where a real
   TLS request returns 200. LuaSocket reports success for a plaintext request
   made from an `https://` URL.
-- Inside a document the library is unavailable anyway:
-  `require("socket.http")` is blocked in LuaTeX's restricted mode and loads only
-  with `--shell-escape`.
+- Inside a document the library is off anyway: `require("socket.http")` has been
+  disabled by default since LuaTeX **1.17.0** (2023-04-29), the fix for
+  **CVE-2023-32668**, which had allowed any document to reach the network.
+  Either `--socket` or `--shell-escape` re-enables it, and `ssl.https` is still
+  absent when they do, so neither helps here.
+- The downgrade is a **vendoring artefact, not inherent to LuaSocket**. TeX Live
+  vendors LuaSocket **3.0-rc1**, tagged 2013-06-14, whose `src/http.lua` sets
+  `_M.PORT = 80`, defaults `scheme = "http"` and never inspects the scheme
+  `socket.url.parse` has already returned. Upstream **3.0.0** (2022-03-25)
+  replaced that with a scheme table whose `https` entry does
+  `assert(require("ssl.https"), 'LuaSocket: LuaSec not found')`, so the same call
+  raises an error instead; `http.lua` is byte-identical in 3.1.0. rc1 was adopted
+  for its Lua 5.2 support and upstream tagged nothing stable for the next nine
+  years, so the gap is historical rather than a decision to keep it.
 
 A silent downgrade is worse than an error. An adapter that authenticates with a
 bearer token would put that token on the wire in the clear, and nothing in the
@@ -57,7 +79,14 @@ evaluated; it would mean per-platform binaries, OpenSSL linkage and a CA store t
 keep current. Should that be taken up, supersede this decision rather than edit
 it.
 
-The measurements above are from one installation. A distribution could ship
-LuaSec, and MiKTeX is unchecked. The decision does not depend on the absence
-being universal: a resolver cannot know which TeX installation it is running on,
-so it cannot rely on TLS being present even where it is.
+The measurements above are from one installation — TinyTeX, which is a reduced
+package selection of TeX Live 2025 installed through `install-tl`, not a separate
+build. A distribution could ship LuaSec, and MiKTeX is unchecked. The decision
+does not depend on the absence being universal: a resolver cannot know which TeX
+installation it is running on, so it cannot rely on TLS being present even where
+it is.
+
+Should the vendored LuaSocket ever be updated, the failure mode improves from a
+silent cleartext request to a clear "LuaSec not found" error. That would make the
+hazard visible but would not give a resolver TLS, so this decision would still
+hold.
