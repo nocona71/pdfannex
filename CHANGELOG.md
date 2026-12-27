@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.9.0...pdfannex-v0.9.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* pass resolvers clean input and report their exit status ([#80](https://github.com/nocona71/pdfannex/issues/80)) ([b36f24d](https://github.com/nocona71/pdfannex/commit/b36f24d94d236150ad33db410b8a728ff2edf7a7))
+
 ## [0.9.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.8.1...pdfannex-v0.9.0) (2026-12-24)
 
 
