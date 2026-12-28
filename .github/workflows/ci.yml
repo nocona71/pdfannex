@@ -16,13 +16,20 @@ concurrency:
 
 jobs:
   check:
+    name: check (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [filenames, other]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Checkout
+      - &checkout
+        name: Checkout
         uses: actions/checkout@v6
 
-      - name: Install TeX tooling
+      - &install
+        name: Install TeX tooling
         run: |
           sudo sed -i \
             's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' \
@@ -42,7 +49,15 @@ jobs:
             texlive-latex-extra texlive-luatex texlive-xetex
 
       - name: Check
-        run: make check
+        run: ./scripts/check ${{ matrix.part }}
+
+  # Separate from the tests, so that the end-to-end test need not wait for them.
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *install
 
       - name: Build documentation
         run: make doc
@@ -67,7 +82,7 @@ jobs:
           if-no-files-found: error
 
   ctan-e2e:
-    needs: check
+    needs: archive
     uses: ./.github/workflows/ctan-e2e.yml
     with:
       artifact: ctan-archive

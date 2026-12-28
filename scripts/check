@@ -1,31 +1,49 @@
 #!/usr/bin/env bash
+# Usage: check [filenames|other]
+# Without an argument, runs everything. CI runs the two parts in separate jobs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+part="${1:-all}"
+case "$part" in
+  all | filenames | other) ;;
+  *) echo "usage: check [filenames|other]" >&2; exit 2 ;;
+esac
 ./scripts/require-tools check
 
-for script in scripts/*; do
-  [[ -f "$script" ]] || continue
-  IFS= read -r shebang <"$script"
-  [[ "$shebang" == '#!/usr/bin/env bash' ]] && bash -n "$script"
-done
+# Runs one test file and prints its output in one piece.
+# A leading "locked:" sets PDFANNEX_TEST_LOCKED.
+run_test() {
+  local name="${1#locked:}" output status=0
+  if [[ "$1" == locked:* ]]; then export PDFANNEX_TEST_LOCKED=1; fi
+  output="$(python3 "testfiles/test_$name.py" 2>&1)" || status=$?
+  printf '==> %s\n%s\n' "$1" "$output"
+  return "$status"
+}
+export -f run_test
 
-python3 testfiles/test_devcontainer.py
-python3 testfiles/test_packaging.py
-python3 testfiles/test_tds_installer.py
-python3 testfiles/test_geometry.py
-python3 testfiles/test_pagination.py
-python3 testfiles/test_list_heading.py
-python3 testfiles/test_classes.py
-python3 testfiles/test_nup.py
-python3 testfiles/test_filenames.py
-python3 testfiles/test_cli.py
-python3 testfiles/test_dod.py
-python3 testfiles/test_ctan_release_selection.py
-python3 testfiles/test_ctan_submission_preview.py
+if [[ "$part" != filenames ]]; then
+  for script in scripts/*; do
+    [[ -f "$script" ]] || continue
+    IFS= read -r shebang <"$script"
+    [[ "$shebang" == '#!/usr/bin/env bash' ]] && bash -n "$script"
+  done
+  shellcheck scripts/check scripts/require-tools scripts/e2e-ctan scripts/install-texmfhome-tds.sh scripts/install-latest.sh
 
-# Same suites with sources locked through the CLI and original PDFs deleted.
-for t in geometry pagination nup dod list_heading; do
-  PDFANNEX_TEST_LOCKED=1 python3 "testfiles/test_$t.py"
-done
-./scripts/smoke-tex
-shellcheck scripts/require-tools scripts/e2e-ctan scripts/install-texmfhome-tds.sh scripts/install-latest.sh
+  # The slowest come first. The locked suites run with sources locked through
+  # the CLI and the original PDFs deleted.
+  tests=(
+    cli packaging pagination list_heading dod locked:dod geometry
+    locked:list_heading locked:pagination classes locked:geometry nup locked:nup
+    tds_installer devcontainer ctan_release_selection ctan_submission_preview
+  )
+  # shellcheck disable=SC2016
+  printf '%s\n' "${tests[@]}" |
+    xargs -n 1 -P "$(getconf _NPROCESSORS_ONLN)" bash -c 'run_test "$1"' _
+  ./scripts/smoke-tex
+fi
+
+# This file uses all processors itself.
+if [[ "$part" != other ]]; then
+  run_test filenames
+fi
