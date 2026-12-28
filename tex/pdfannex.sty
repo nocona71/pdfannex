@@ -46,6 +46,7 @@
 \tl_new:N \l__pdfannex_code_tl
 \tl_new:N \l__pdfannex_source_tl
 \bool_new:N \g__pdfannex_first_bool
+\int_new:N \g__pdfannex_sheet_int
 \dim_new:N \l__pdfannex_margin_dim
 \dim_new:N \l__pdfannex_footer_dim
 
@@ -491,7 +492,28 @@
     \bool_if:NT \g__pdfannex_first_bool
       {
         \bool_gset_false:N \g__pdfannex_first_bool
+        \int_gzero:N \g__pdfannex_sheet_int
         \__pdfannex_first_page:
+      }
+    \int_gincr:N \g__pdfannex_sheet_int
+    \tl_if_empty:NF \l__pdfannex_label_tl
+      {
+        \exp_args:Nx \__pdfannex_record_sheet:n
+          {
+            \bool_if:NTF \l__pdfannex_placeholder_bool
+              { any } { \int_use:N \g__pdfannex_sheet_int }
+          }
+      }
+  }
+% Target and .aux entry of one sheet. #1 is its number within the annex, or
+% "any" for a placeholder, which stands for all pages.
+\cs_new_protected:Npn \__pdfannex_record_sheet:n #1
+  {
+    \hypertarget { pdfannex.\theannex.#1 } { }
+    \protected@write \@auxout { }
+      {
+        \string \pdfannex@sheet
+          { \l__pdfannex_label_tl } {#1} { \theannex.#1 } { \thepage }
       }
   }
 \cs_new_protected:Npn \__pdfannex_first_page:
@@ -541,6 +563,13 @@
 \cs_new_protected:cpn { pdfannex@newlabel } #1#2#3
   {
     \cs_gset:cpn { __pdfannex_ref_#1 } { {#2} {#3} }
+  }
+% #1 label, #2 sheet, #3 target, #4 page. The sheets come in order, so the
+% last one stays recorded as "last".
+\cs_new_protected:cpn { pdfannex@sheet } #1#2#3#4
+  {
+    \cs_gset:cpn { __pdfannex_sheet_#1_#2 } { {#3} {#4} }
+    \cs_gset:cpn { __pdfannex_sheet_#1_last } { {#3} {#4} }
   }
 % Read side: .aux is processed with @ and _ as letters via \@input.
 \cs_new_protected:cpn { pdfannex@loa } #1#2#3
@@ -592,22 +621,59 @@
     \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} }
       { \l__pdfannex_annexname_tl \c_space_tl \__pdfannex_ref_num:n {#1} }
   }
-\NewDocumentCommand \annexlink { m m }
+% #1 \use_i:nn for the target or \use_ii:nn for the page, #2 sheet, #3 label.
+% The sheet is lowercased because \MakeUppercase turns [last] into [LAST].
+\cs_new:Npn \__pdfannex_sheet:Nnn #1#2#3
   {
-    \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} } { #2 }
+    \exp_args:NNf \__pdfannex_sheet_aux:Nnn #1
+      { \exp_args:Nf \str_lowercase:n { \tl_trim_spaces:n {#2} } } {#3}
   }
-\NewDocumentCommand \annexpageref { m }
+\cs_new:Npn \__pdfannex_sheet_aux:Nnn #1#2#3
   {
-    \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} }
-      { \__pdfannex_ref_page:n {#1} }
+    \cs_if_exist:cTF { __pdfannex_sheet_#3_#2 }
+      { \exp_last_unbraced:Nf #1 { \use:c { __pdfannex_sheet_#3_#2 } } }
+      {
+        \cs_if_exist:cTF { __pdfannex_sheet_#3_any }
+          { \exp_last_unbraced:Nf #1 { \use:c { __pdfannex_sheet_#3_any } } }
+          { ?? }
+      }
   }
+% Without a sheet (#1 empty), refer to the annex itself.
+\cs_new:Npn \__pdfannex_target:nn #1#2
+  {
+    \tl_if_empty:nTF {#1}
+      { \__pdfannex_ref_num:n {#2} }
+      { \__pdfannex_sheet:Nnn \use_i:nn {#1} {#2} }
+  }
+\cs_new:Npn \__pdfannex_page:nn #1#2
+  {
+    \tl_if_empty:nTF {#1}
+      { \__pdfannex_ref_page:n {#2} }
+      { \__pdfannex_sheet:Nnn \use_ii:nn {#1} {#2} }
+  }
+\NewDocumentCommand \annexlink { O{} m m }
+  { \hyperlink { pdfannex. \__pdfannex_target:nn {#1} {#2} } {#3} }
+\NewDocumentCommand \annexpageref { O{} m }
+  { \hyperlink { pdfannex. \__pdfannex_target:nn {#1} {#2} } { \__pdfannex_page:nn {#1} {#2} } }
 
+% Keep labels as they are in running heads and other text set in capitals.
+\tl_put_right:Nn \l_text_case_exclude_arg_tl { \annexref \annexlink \annexpageref }
+
+% Bookmarks need expandable commands. "#1#" reads up to the first brace, so #1
+% is empty or the optional argument with its brackets.
+\cs_new:Npn \__pdfannex_bookmark_page:nn #1#2
+  {
+    \tl_if_empty:nTF {#1}
+      { \__pdfannex_page:nn { } {#2} }
+      { \__pdfannex_bookmark_page:wn #1 {#2} }
+  }
+\cs_new:Npn \__pdfannex_bookmark_page:wn [#1] #2 { \__pdfannex_page:nn {#1} {#2} }
 \pdfstringdefDisableCommands
   {
     \def\annexref#1
       { \l__pdfannex_annexname_tl \c_space_tl \__pdfannex_ref_num:n {#1} }
-    \def\annexlink#1#2 { #2 }
-    \def\annexpageref#1 { \__pdfannex_ref_page:n {#1} }
+    \def\annexlink#1#{ \use_ii:nn }
+    \def\annexpageref#1#{ \__pdfannex_bookmark_page:nn {#1} }
   }
 
 \msg_new:nnn { pdfannex } { file-not-found } { File~'#1'~not~found. }
