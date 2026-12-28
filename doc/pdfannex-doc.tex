@@ -22,9 +22,10 @@
 
 \section{Overview}
 
-\texttt{pdfannex} includes PDF files as annexes using \texttt{pdfpages}. Each
-annex gets a hyperlink target, a PDF bookmark, an entry in an automatic list of
-annexes and a label usable in cross references. It works with pdfLaTeX,
+\texttt{pdfannex} includes PDF files as annexes, or appendices, using
+\texttt{pdfpages}. Each annex gets a hyperlink target, a PDF bookmark, an entry in
+an automatic list of annexes and, if wanted, in the table of contents, and a
+label usable in cross references. It works with pdfLaTeX,
 LuaLaTeX and XeLaTeX and does not depend on the document class.
 
 Annex numbers and pages are stored in the \texttt{.aux} file, so run \LaTeX{}
@@ -176,6 +177,19 @@ intentionally omitted from the list and PDF bookmarks.
 \includeannex[toc=none]{notes.pdf}{Notes}
 \end{verbatim}
 
+\paragraph{Name and number annexes as appendices}
+\begin{verbatim}
+\pdfannexsetup{annex-name=Appendix, heading=Appendices}
+\renewcommand{\theannex}{\Alph{annex}}
+\end{verbatim}
+Bookmarks, lists and \verb|\annexref| then say ``Appendix A''. If the document
+also has sections after \verb|\appendix|, continue their letters before the
+first annex:
+\begin{verbatim}
+\setcounter{annex}{\value{section}}
+\end{verbatim}
+In classes with chapters, use \texttt{chapter} instead of \texttt{section}.
+
 \paragraph{Refer to a page range or a single page}
 \begin{verbatim}
 See pages \annexpageref{lease}--\annexpageref[last]{lease}.
@@ -300,7 +314,8 @@ placeholder page. Redefine it to change the page, for example:
 \item[\texttt{\textbackslash theannex}]
 The expandable number format of the current annex counter. It can be
 redefined with \verb|\renewcommand{\theannex}{...}|, for example
-\verb|\renewcommand{\theannex}{\Roman{annex}}|.
+\verb|\renewcommand{\theannex}{\Roman{annex}}|, or \verb|\Alph{annex}| for the
+letters of appendices.
 \end{description}
 
 Annex labels are semantic names, not annex numbers: moving an annex changes
