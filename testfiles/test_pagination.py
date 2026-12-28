@@ -1,6 +1,5 @@
 """pagination=continue must record physical pages under scrlttr2 (resets page counter)."""
 
-import os
 from pathlib import Path
 import re
 import shutil
@@ -28,7 +27,7 @@ def annex_page(mode):
         work = Path(tmp)
         shutil.copy(ROOT / "testfiles/support/a3.pdf", work)
         (work / "l.tex").write_text(DOC % mode)
-        env = {"PATH": os.environ["PATH"], "HOME": tmp, "TEXINPUTS": f"{ROOT / 'tex'}:"}
+        env = locked.environment(tmp)
         locked.lock_inputs(work, "l", env, ["pdflatex", "-interaction=nonstopmode", "l.tex"])
         for _ in range(2):
             subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "l.tex"],

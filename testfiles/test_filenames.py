@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -40,6 +41,9 @@ REFUSED = [
     ("a\tb.pdf", None, NOT_FOUND, False),   # TeX reads a tab as a space
     ("a^^41.pdf", None, NOT_FOUND, False),  # TeX notation for "A"
 ]
+if os.name == "nt":  # Windows has no such file names
+    SUPPORTED, REFUSED = ([case for case in cases if not re.search(r'[<>:"|?*\\\x00-\x1f]', case[0])]
+                          for cases in (SUPPORTED, REFUSED))
 EMOJI = "a\U0001F600.pdf"
 
 

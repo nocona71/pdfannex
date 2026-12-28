@@ -4,7 +4,6 @@ Letter classes such as scrlttr2 define no \\section, so the list heading must
 not depend on it (spec/03, "List Heading"; spec/05 class independence).
 """
 
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -48,7 +47,7 @@ def build(source, jobname="d"):
         work = Path(tmp)
         shutil.copy(ROOT / "testfiles/support/a3.pdf", work)
         (work / f"{jobname}.tex").write_text(source)
-        env = {"PATH": os.environ["PATH"], "HOME": tmp, "TEXINPUTS": f"{ROOT / 'tex'}:"}
+        env = locked.environment(tmp)
         build_cmd = ["pdflatex", "-interaction=nonstopmode", f"{jobname}.tex"]
         locked.lock_inputs(work, jobname, env, build_cmd)
         for _ in range(2):

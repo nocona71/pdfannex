@@ -24,6 +24,9 @@ LOCAL_NAMES = (
     "literal%41.pdf",
 )
 
+if os.name == "nt":  # Windows has no such file names
+    LOCAL_NAMES = tuple(name for name in LOCAL_NAMES if "?" not in name)
+
 SRC = r"\documentclass{article}\pagestyle{empty}\begin{document}%s\end{document}"
 HOST = r"""\documentclass{article}\usepackage{pdfannex}
 \begin{document}
@@ -201,7 +204,9 @@ class Cli(unittest.TestCase):
 
     def test_unusual_file_names(self):
         (self.d / "sub dir").mkdir()
-        names = ["sub dir/Steuerbescheid 2025 \u00dc.pdf", "100%.pdf", "a&b#c_d.pdf", "x?y=1.pdf"]
+        names = ["sub dir/Steuerbescheid 2025 \u00dc.pdf", "100%.pdf", "a&b#c_d.pdf"]
+        if os.name != "nt":
+            names.append("x?y=1.pdf")
         for i, name in enumerate(names):
             pdf(self.d, f"n{i}", f"NAME{i}")
             shutil.move(self.d / f"n{i}.pdf", self.d / name)
@@ -402,17 +407,15 @@ class PlainLatexmk(unittest.TestCase):
         self.bin.mkdir()
         # Without a pdfannex command that this machine may have.
         path = [d for d in os.environ["PATH"].split(os.pathsep) if not (Path(d) / "pdfannex").exists()]
-        self.env = {"PATH": os.pathsep.join([str(self.bin), *path])}
+        # Nor an installed pdfannex.
+        empty = self.d / "texmf"
+        empty.mkdir()
+        self.env = {"PATH": os.pathsep.join([str(self.bin), *path]),
+                    "TEXMFHOME": str(empty), "TEXMFLOCAL": str(empty)}
 
-    def fake_kpsewhich(self, found):
-        script = self.bin / "kpsewhich"
-        script.write_text(
-            "#!/bin/sh\n"
-            'case "$*" in\n'
-            f'  "-format=texmfscripts pdfannex"*) {"echo " + str(ROOT / "cli") + "/$2" if found else "exit 1"} ;;\n'
-            f'  *) exec {shutil.which("kpsewhich")} "$@" ;;\n'
-            "esac\n")
-        script.chmod(0o755)
+    def install_scripts(self):
+        """Lets kpsewhich find this checkout's scripts before the usual ones."""
+        self.env["TEXMFSCRIPTS"] = f"{ROOT / 'cli'}{os.pathsep}"
 
     def launcher(self, text):
         script = self.bin / "pdfannex"
@@ -423,8 +426,9 @@ class PlainLatexmk(unittest.TestCase):
         return sh(["latexmk", "-pdf", "-interaction=nonstopmode", "host.tex"],
                   self.project, check=False, env=self.env)
 
+    @unittest.skipIf(os.name == "nt", "the launcher is a shell script")
     def test_init_then_latexmk_locks_the_annex(self):
-        self.fake_kpsewhich(True)
+        self.install_scripts()
         self.launcher(f'exec texlua "{CLI}" "$@"\n')
         cli(self.project, "init")
         run = self.latexmk()
@@ -433,7 +437,7 @@ class PlainLatexmk(unittest.TestCase):
         self.assertTrue((self.project / ".pdfannex" / "resolved.tex").exists())
 
     def test_latexmk_runs_the_cli_without_a_pdfannex_command(self):
-        self.fake_kpsewhich(True)
+        self.install_scripts()
         cli(self.project, "init")
         run = self.latexmk()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -441,8 +445,8 @@ class PlainLatexmk(unittest.TestCase):
 
     def test_generated_file_does_not_need_pdfannex_installed(self):
         # A co-author or a build service may have only the .sty file.
-        self.fake_kpsewhich(False)
-        self.launcher("exit 1\n")
+        if os.name != "nt":
+            self.launcher("exit 1\n")
         cli(self.project, "init")
         run = self.latexmk()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
