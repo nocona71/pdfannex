@@ -10,8 +10,7 @@
   {
     annexes=\arabic{annex}~
     one=\__pdfannex_ref_num:n{one}/\__pdfannex_ref_page:n{one}~
-    three=\__pdfannex_ref_num:n{three}/\__pdfannex_ref_page:n{three}~
-    loa=\tl_to_str:N \g__pdfannex_loa_tl
+    three=\__pdfannex_ref_num:n{three}/\__pdfannex_ref_page:n{three}
   }
 \typeout{\l_tmpa_tl}
 \ExplSyntaxOff

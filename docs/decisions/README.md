@@ -11,7 +11,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0004 | [Dev/CI/release infra from paperlessngx-latex](0004-dev-ci-release-infra.md) | accepted |
 | 0005 | [Devcontainer needs texlive-fonts-recommended](0005-devcontainer-fonts-recommended.md) | accepted |
 | 0006 | [`pagecommand` plus first-page flag](0006-pagecommand-with-first-page-flag.md) | accepted (supersedes 0002) |
-| 0007 | [List of annexes built from `.aux`](0007-aux-based-list-of-annexes.md) | accepted |
+| 0007 | [List of annexes built from `.aux`](0007-aux-based-list-of-annexes.md) | superseded by 0070 |
 | 0008 | [Fit-to-sheet scaling may enlarge small pages](0008-fit-to-sheet-may-enlarge.md) | accepted |
 | 0009 | [`pagination=continue` via shipout counter](0009-pagination-continue-shipout-counter.md) | accepted; counter changed by 0069 |
 | 0010 | [Default branch is `main`](0010-default-branch-main.md) | accepted |
@@ -69,8 +69,9 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0062 | [Placeholder pages for unavailable PDFs](0062-placeholder-pages.md) | accepted (partly supersedes 0028) |
 | 0063 | [Run the checks in parallel](0063-parallel-checks.md) | accepted |
 | 0064 | [Release Please writes the release date](0064-release-date.md) | accepted |
-| 0065 | [Annexes in the table of contents](0065-toc-entry.md) | accepted |
+| 0065 | [Annexes in the table of contents](0065-toc-entry.md) | accepted; way of writing the entry changed by 0070 |
 | 0066 | [References to any page of an annex](0066-page-references.md) | accepted |
 | 0067 | [Standard references to annex labels](0067-standard-references.md) | accepted |
 | 0068 | [Follow LaTeX conventions](0068-latex-conventions.md) | accepted (partly supersedes 0057) |
 | 0069 | [Use the kernel's page counter](0069-kernel-page-counter.md) | accepted |
+| 0070 | [Standard contents lists](0070-standard-contents-lists.md) | accepted |
