@@ -382,7 +382,7 @@
     \exp_args:Nx \__pdfannex_includepdf:nn
       {
         \__pdfannex_layout_opts: ,
-        pages = \l__pdfannex_pages_tl ,
+        pages = { \l__pdfannex_pages_tl } ,
         \tl_if_empty:NF \l__pdfannex_nup_tl { nup = \l__pdfannex_nup_tl , }
         pagecommand = { \exp_not:N \__pdfannex_page_hook: } ,
       }

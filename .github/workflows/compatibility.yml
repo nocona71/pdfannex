@@ -36,7 +36,7 @@ jobs:
           - group: filenames
             tests: test_filenames
           - group: documents
-            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pagination
+            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pages test_pagination
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
