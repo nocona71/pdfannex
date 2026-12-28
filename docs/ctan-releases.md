@@ -1,8 +1,8 @@
 # CTAN releases
 
-> **pdfannex is not on CTAN, and no submission is planned for now** (decision
-> 0053). The project is to mature on GitHub first. Do not submit it to CTAN; the
-> steps below apply only once that decision has been superseded.
+> **pdfannex is distributed through GitHub releases and is not on CTAN**
+> (decision 0053). Do not submit it to CTAN; the steps below apply only once
+> that decision has been superseded.
 
 ## Manual release flow
 

@@ -17,6 +17,4 @@ and [pdfannex-paperless](https://github.com/nocona71/pdfannex-paperless).
 Work is tracked in [GitHub issues](https://github.com/nocona71/pdfannex/issues).
 Not covered by an issue:
 
-- CTAN submission, deferred until the project has matured on GitHub (decision
-  0053);
 - several files with different `nup` values do not share sheets.

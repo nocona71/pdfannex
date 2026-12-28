@@ -57,7 +57,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0050 | [Remove the predecessor style and spike scripts](0050-remove-legacy-and-spike.md) | accepted |
 | 0051 | [Relative links in the README](0051-relative-readme-links.md) | accepted |
 | 0052 | [The spec describes current behavior](0052-spec-describes-current-behaviour.md) | accepted |
-| 0053 | [Defer the CTAN submission](0053-defer-ctan-submission.md) | accepted |
+| 0053 | [Distribute through GitHub releases](0053-distribute-through-github-releases.md) | accepted |
 | 0054 | [Squash-merge pull requests](0054-squash-merge-only.md) | accepted |
 | 0055 | [Check prerequisites before each make target](0055-check-prerequisites-first.md) | accepted |
 | 0056 | [The CLI treats the project directory as untrusted](0056-treat-project-directory-as-untrusted.md) | accepted |

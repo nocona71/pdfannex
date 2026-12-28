@@ -62,5 +62,5 @@ against this repository as a sibling checkout.
 ## Releases
 
 Merging the Release Please pull request publishes a GitHub release and attaches
-its files. pdfannex is currently not on CTAN and is not to be submitted for now
-(decision 0053); the [CTAN release guide](docs/ctan-releases.md) is for later.
+its files. Nothing is submitted to CTAN (decision 0053); the
+[CTAN release guide](docs/ctan-releases.md) describes the tooling.
