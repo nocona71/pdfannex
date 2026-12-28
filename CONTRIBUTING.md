@@ -63,6 +63,9 @@ against this repository as a sibling checkout.
 
 ## Releases
 
-Merging the Release Please pull request publishes a GitHub release and attaches
-its files. Nothing is submitted to CTAN (decision 0053); the
+Merging the Release Please pull request creates a draft release, attaches its
+files and then publishes it, about five minutes later. If that job fails, the
+release stays a draft and the previous one stays the latest; re-run the job.
+
+Nothing is submitted to CTAN (decision 0053); the
 [CTAN release guide](docs/ctan-releases.md) describes the tooling.
