@@ -8,6 +8,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # Documentation cannot break on one platform only, and ci.yml builds the
+    # manual and the archives. If anything else changes too, all tests run.
+    paths-ignore: ["**.md", "doc/**", "docs/**", "spec/**"]
   schedule:
     - cron: "47 5 * * 1"
   workflow_dispatch:
