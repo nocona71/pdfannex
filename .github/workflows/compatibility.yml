@@ -36,7 +36,7 @@ jobs:
           - group: filenames
             tests: test_filenames
           - group: documents
-            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pages test_pagination
+            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pages test_pagination test_toc
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -84,7 +84,7 @@ jobs:
       # Tests skip themselves without these tools, which would look like success.
       - name: Check the tools
         run: |
-          for tool in texlua kpsewhich pdflatex xelatex lualatex latexmk pdftotext pdfinfo pdftoppm; do
+          for tool in texlua kpsewhich pdflatex xelatex lualatex latexmk pdftotext pdftohtml pdfinfo pdftoppm; do
             command -v "$tool"
           done
           pdflatex --version | head -1
