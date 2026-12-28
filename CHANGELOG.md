@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.2...pdfannex-v0.12.0) (2026-12-28)
+
+
+### Features
+
+* list annexes in the table of contents ([#101](https://github.com/nocona71/pdfannex/issues/101)) ([dbe07a2](https://github.com/nocona71/pdfannex/commit/dbe07a248303504d50bb5fccdef89968a05059ab))
+
 ## [0.11.2](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.1...pdfannex-v0.11.2) (2026-12-28)
 
 
