@@ -67,3 +67,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
 | 0061 | [Publish a release once it has its files](0061-publish-complete-releases.md) | accepted |
 | 0062 | [Placeholder pages for unavailable PDFs](0062-placeholder-pages.md) | accepted (partly supersedes 0028) |
+| 0063 | [Run the checks in parallel](0063-parallel-checks.md) | accepted |

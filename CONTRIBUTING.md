@@ -28,6 +28,9 @@ make test    # l3build regression tests
 make doc     # manual; fails on overfull boxes
 ```
 
+The test files run in parallel. `./scripts/check filenames` runs only the file
+name tests, `./scripts/check other` everything else.
+
 CI also tests the built archives in a clean container. The Compatibility workflow
 runs the CLI and document tests on Linux, macOS and Windows with the current
 TeX Live, for each pull request and once a week.
