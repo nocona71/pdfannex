@@ -7,10 +7,11 @@
 [![No shell-escape](https://img.shields.io/badge/shell--escape-not%20required-success)](spec/05-localization-policies-and-compat.md#shell-escape-policy)
 [![Offline rebuilds](https://img.shields.io/badge/annex%20inputs-locked%20%26%20offline-success)](#locked-reproducible-inputs-optional)
 
-LaTeX package for including PDFs as annexes (via `pdfpages`) with bookmarks,
-hyperlinks, an automatic list of annexes and cross references. Works with
-pdfLaTeX, LuaLaTeX and XeLaTeX. The package also includes a TeXLua CLI and
-Resolver Protocol 1 for locking reproducible annex inputs.
+LaTeX package for including PDFs as annexes or appendices (via `pdfpages`) with
+bookmarks, hyperlinks, an automatic list of annexes, entries in the table of
+contents and cross references. Works with pdfLaTeX, LuaLaTeX and XeLaTeX. The
+package also includes a TeXLua CLI and Resolver Protocol 1 for locking
+reproducible annex inputs.
 
 Lock your annexes once, and later builds use exactly the same annex PDFs, without
 access to their original sources. This covers the annex inputs, not a
@@ -100,6 +101,13 @@ LuaLaTeX and XeLaTeX work too.
 
 To list annexes in `\tableofcontents` as well, add the option `toc=section`, or
 `toc=chapter` in classes with chapters.
+
+To call them "Appendix A", "Appendix B" and so on, add this to the preamble:
+
+```latex
+\pdfannexsetup{annex-name=Appendix, heading=Appendices}
+\renewcommand{\theannex}{\Alph{annex}}
+```
 
 Annex pages are scaled to fit your sheet, keeping aspect ratio and orientation:
 smaller pages (A5 in an A4 document) are enlarged and larger ones are shrunk.
