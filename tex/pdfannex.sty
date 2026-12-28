@@ -94,11 +94,6 @@
     strict     .default:n = true ,
   }
 
-% Physical pages shipped so far; lets pagination=continue survive classes
-% (e.g. scrlttr2) that reset the page counter.
-\int_new:N \g__pdfannex_shipped_int
-\AddToHook { shipout / before } { \int_gincr:N \g__pdfannex_shipped_int }
-
 \NewDocumentCommand \pdfannexsetup { m }
   { \keys_set:nn { pdfannex } { #1 } }
 
@@ -200,8 +195,10 @@
         }
       \str_if_eq:VnT \l__pdfannex_pagination_tl { continue }
         {
+          % Pages already output, also in classes that reset the page counter,
+          % such as scrlttr2.
           \clearpage
-          \int_set:Nn \c@page { \g__pdfannex_shipped_int + 1 }
+          \int_set:Nn \c@page { \ReadonlyShipoutCounter + 1 }
         }
       \bool_if:NT \l__pdfannex_found_bool
         {

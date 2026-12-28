@@ -22,15 +22,28 @@ DOC = r"""\documentclass{scrlttr2}
 """
 
 
-def annex_page(mode):
+# The second page is discarded, so the annex is on the third page of the PDF.
+DISCARDED = r"""\documentclass{article}
+\usepackage{pdfannex}
+\begin{document}
+One\clearpage
+\AddToHookNext{shipout/before}{\DiscardShipoutBox}Discarded\clearpage
+Two
+\includeannex[label=a,pagination=%s]{a3.pdf}{Three}
+\end{document}
+"""
+ENGINES = [e for e in ("pdflatex", "lualatex", "xelatex") if shutil.which(e)]
+
+
+def annex_page(mode, doc=DOC, engine="pdflatex"):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         shutil.copy(ROOT / "testfiles/support/a3.pdf", work)
-        (work / "l.tex").write_text(DOC % mode)
+        (work / "l.tex").write_text(doc % mode)
         env = locked.environment(tmp)
-        locked.lock_inputs(work, "l", env, ["pdflatex", "-interaction=nonstopmode", "l.tex"])
+        locked.lock_inputs(work, "l", env, [engine, "-interaction=nonstopmode", "l.tex"])
         for _ in range(2):
-            subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "l.tex"],
+            subprocess.run([engine, "-interaction=nonstopmode", "-halt-on-error", "l.tex"],
                            cwd=work, check=True, capture_output=True, env=env)
         aux = (work / "l.aux").read_text()
         return int(re.search(r"\\pdfannex@newlabel\{a\}\{1\}\{(\d+)\}", aux).group(1))
@@ -43,6 +56,11 @@ class Pagination(unittest.TestCase):
 
     def test_continue_uses_physical_page(self):
         self.assertEqual(annex_page("continue"), 3)
+
+    def test_continue_ignores_discarded_pages(self):
+        for engine in ENGINES:
+            with self.subTest(engine=engine):
+                self.assertEqual(annex_page("continue", DISCARDED, engine), 3)
 
 
 if __name__ == "__main__":
