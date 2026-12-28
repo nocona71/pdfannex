@@ -34,6 +34,8 @@
 \tl_new:N \l__pdfannex_annexname_tl
 \tl_new:N \l__pdfannex_heading_tl
 \tl_new:N \l__pdfannex_pagination_tl
+\tl_new:N \l__pdfannex_toc_tl
+\tl_new:N \l__pdfannex_level_tl
 \bool_new:N \l__pdfannex_bookmark_bool
 \bool_new:N \l__pdfannex_list_bool
 \bool_new:N \l__pdfannex_frame_bool
@@ -62,6 +64,8 @@
     nup        .tl_set:N = \l__pdfannex_nup_tl ,
     margin       .dim_set:N = \l__pdfannex_margin_dim ,
     footer-space .dim_set:N = \l__pdfannex_footer_dim ,
+    toc        .tl_set:N = \l__pdfannex_toc_tl ,
+    toc        .default:n = auto ,
     bookmark   .bool_set:N = \l__pdfannex_bookmark_bool ,
     list       .bool_set:N = \l__pdfannex_list_bool ,
     frame      .bool_set:N = \l__pdfannex_frame_bool ,
@@ -82,7 +86,7 @@
 
 % An unrecognised KEY is already refused by l3keys. An unrecognised VALUE for a
 % key that takes a fixed set was not: it fell through to the default and
-% produced output that looked deliberate. Check the two such keys where the
+% produced output that looked deliberate. Check the three such keys where the
 % options are known, at the point of use, so that \pdfannexsetup may still be
 % given a value this release does not know in a document that never uses it.
 \cs_new_protected:Npn \__pdfannex_check_values:
@@ -93,9 +97,57 @@
     \str_case:VnF \l__pdfannex_pagination_tl
       { { inherit } { } { continue } { } }
       { \msg_error:nnV { pdfannex } { unknown-pagination } \l__pdfannex_pagination_tl }
+    \__pdfannex_check_toc:
+  }
+% Sets the level of the contents entry and of the bookmark. A class with a
+% table of contents needs \l@<level> to print the entry, but packages such as
+% titletoc define \l@chapter in every class, so the sectioning command is checked
+% too. Letter classes have no table of contents; there the level only matters for
+% the bookmark.
+\cs_new_protected:Npn \__pdfannex_check_toc:
+  {
+    \tl_set:Nn \l__pdfannex_level_tl { 1 }
+    \str_if_eq:VnT \l__pdfannex_toc_tl { auto }
+      {
+        \cs_if_exist:cTF { chapter }
+          { \tl_set:Nn \l__pdfannex_toc_tl { chapter } }
+          { \tl_set:Nn \l__pdfannex_toc_tl { section } }
+      }
+    \str_case:VnF \l__pdfannex_toc_tl
+      {
+        { none } { }
+        { part } { \__pdfannex_check_level: }
+        { chapter } { \__pdfannex_check_level: }
+        { section } { \__pdfannex_check_level: }
+        { subsection } { \__pdfannex_check_level: }
+        { subsubsection } { \__pdfannex_check_level: }
+        { paragraph } { \__pdfannex_check_level: }
+        { subparagraph } { \__pdfannex_check_level: }
+      }
+      { \__pdfannex_refuse_toc:n { unknown-toc } }
+  }
+\cs_new_protected:Npn \__pdfannex_check_level:
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tableofcontents }
+      {
+        ! \bool_lazy_and_p:nn
+          { \cs_if_exist_p:c { \l__pdfannex_toc_tl } }
+          { \cs_if_exist_p:c { l@ \l__pdfannex_toc_tl } }
+      }
+      { \__pdfannex_refuse_toc:n { missing-toc-level } }
+      {
+        \cs_if_exist:cT { toclevel@ \l__pdfannex_toc_tl }
+          { \tl_set:Nx \l__pdfannex_level_tl { \use:c { toclevel@ \l__pdfannex_toc_tl } } }
+      }
+  }
+\cs_new_protected:Npn \__pdfannex_refuse_toc:n #1
+  {
+    \msg_error:nnV { pdfannex } {#1} \l__pdfannex_toc_tl
+    \tl_set:Nn \l__pdfannex_toc_tl { none }
   }
 
-\pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit }
+\pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit , toc = none }
 
 \NewDocumentCommand \includeannex { O{} m m }
   {
@@ -461,11 +513,28 @@
               { \theannex } { \l__pdfannex_title_tl } { \thepage }
           }
       }
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:Vn \l__pdfannex_toc_tl { none } }
+      { ! \cs_if_exist_p:N \tableofcontents }
+      { \exp_args:NV \__pdfannex_toc_entry:n \l__pdfannex_toc_tl }
     \bool_if:NT \l__pdfannex_bookmark_bool
       {
         \bookmark
-          [ level = 1 , dest = pdfannex.\theannex ]
+          [ level = \l__pdfannex_level_tl , dest = pdfannex.\theannex ]
           { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
+      }
+  }
+
+% Not \addcontentsline: with hyperref it links to the last anchor, usually the
+% section before the annex, and adds a second bookmark.
+\cs_new_protected:Npn \__pdfannex_toc_entry:n #1
+  {
+    \addtocontents { toc }
+      {
+        \protect \contentsline {#1}
+          { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
+          { \thepage } { pdfannex.\theannex }
+        \protected@file@percent
       }
   }
 
@@ -569,6 +638,15 @@
 \msg_new:nnnn { pdfannex } { unknown-pagination }
   { Unknown~pagination~'#1'. }
   { Known~values~are~inherit~and~continue. }
+\msg_new:nnnn { pdfannex } { unknown-toc }
+  { Unknown~toc~level~'#1'. }
+  {
+    Known~values~are~none,~part,~chapter,~section,~subsection,~subsubsection,~
+    paragraph~and~subparagraph.
+  }
+\msg_new:nnnn { pdfannex } { missing-toc-level }
+  { The~document~class~has~no~table~of~contents~level~'#1'. }
+  { Use~another~level~or~toc=none. }
 
 \ExplSyntaxOff
 

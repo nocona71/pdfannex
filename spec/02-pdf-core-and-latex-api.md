@@ -177,12 +177,15 @@ page-style
 frame
 bookmark
 list
+toc
 nup
 margin
 footer-space
 ```
 
 `nup` places several source pages on one sheet (decision 0012).
+
+`toc` adds an entry to the table of contents (decision 0065).
 
 Do not expose low-level `pdfpages` configuration wholesale .
 

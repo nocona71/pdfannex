@@ -240,7 +240,8 @@ Annexes
 ```
 
 The `Annexes` parent node is not implemented yet; annex bookmarks are top-level
-([issue #20](https://github.com/nocona71/pdfannex/issues/20)).
+([issue #20](https://github.com/nocona71/pdfannex/issues/20)). With `toc`, a
+bookmark has the level of its table of contents entry (decision 0065).
 
 `pdfannex.sty` owns only its own bookmark subtree.
 

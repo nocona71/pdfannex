@@ -169,6 +169,13 @@ intentionally omitted from the list and PDF bookmarks.
 ]{minutes.pdf}{Meeting minutes}
 \end{verbatim}
 
+\paragraph{List annexes in the table of contents}
+\begin{verbatim}
+\pdfannexsetup{toc=section}
+\includeannex{lease.pdf}{Lease}
+\includeannex[toc=none]{notes.pdf}{Notes}
+\end{verbatim}
+
 \paragraph{Control document-wide defaults and references}
 \begin{verbatim}
 \pdfannexsetup{heading=Included documents, layout=footer-safe}
@@ -212,7 +219,8 @@ Local options on an inclusion override these defaults.
 Syntax: \texttt{[options]\{file\}\{title\}}. Includes \emph{file} as one annex
 with the given \emph{title}. It creates the
 next \verb|\theannex| counter value, the optional anchor and label, the optional
-list entry and bookmark, and the requested PDF pages. Without \texttt{pages},
+list entry, table of contents entry and bookmark, and the requested PDF pages.
+Without \texttt{pages},
 all pages are included.
 
 \item[\texttt{\textbackslash NewAnnexSource}]
@@ -411,8 +419,16 @@ supported in this version. Pages in the same PDF are fitted independently.
 \item[\texttt{strict}] Boolean; stop with an error if a remote PDF is not
 available, instead of showing a placeholder page (default false).
 \item[\texttt{bookmark}, \texttt{list}] Boolean; add a bookmark or list entry (default true).
-\item[\texttt{annex-name}, \texttt{heading}] Words used in bookmarks and
-  list entries (\texttt{Annex}) and the list heading (\texttt{Annexes}).
+\item[\texttt{toc}] Adds the annex to \verb|\tableofcontents| as an entry of the
+  given level: \texttt{part}, \texttt{chapter}, \texttt{section},
+  \texttt{subsection}, \texttt{subsubsection}, \texttt{paragraph} or
+  \texttt{subparagraph}. Without a value, the level is \texttt{chapter} in
+  classes with chapters and \texttt{section} in others. The default
+  \texttt{none} adds no entry. The bookmark gets the same level; without an
+  entry it is at section level. An unknown level, or one that the class does not have, is an
+  error.
+\item[\texttt{annex-name}, \texttt{heading}] Words used in bookmarks, list
+  and contents entries (\texttt{Annex}) and the list heading (\texttt{Annexes}).
 \end{description}
 
 \end{document}

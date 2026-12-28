@@ -98,6 +98,9 @@ See \annexref{cv} on page \annexpageref{cv}, or read
 Run `pdflatex document.tex` twice, or `latexmk -pdf document.tex` once.
 LuaLaTeX and XeLaTeX work too.
 
+To list annexes in `\tableofcontents` as well, add the option `toc=section`, or
+`toc=chapter` in classes with chapters.
+
 Annex pages are scaled to fit your sheet, keeping aspect ratio and orientation:
 smaller pages (A5 in an A4 document) are enlarged and larger ones are shrunk.
 The manual, [`doc/pdfannex-doc.tex`](doc/pdfannex-doc.tex), describes all
