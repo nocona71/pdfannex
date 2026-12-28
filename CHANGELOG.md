@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.2...pdfannex-v0.11.0) (2026-12-28)
+
+
+### Features
+
+* show a placeholder page when a remote PDF is not available ([#93](https://github.com/nocona71/pdfannex/issues/93)) ([220b384](https://github.com/nocona71/pdfannex/commit/220b384a52cac501d0e2c0d2fdf37665efd8d6c8))
+
 ## [0.10.2](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.1...pdfannex-v0.10.2) (2026-12-28)
 
 
