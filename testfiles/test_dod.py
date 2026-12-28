@@ -1,6 +1,5 @@
 """The spec/15 Definition of Done example must build with latexmk on every engine."""
 
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -41,7 +40,7 @@ class DefinitionOfDone(unittest.TestCase):
         for flag in ("-pdf", "-xelatex", "-lualatex"):
             with self.subTest(engine=flag), tempfile.TemporaryDirectory() as tmp:
                 work = Path(tmp)
-                env = {"PATH": os.environ["PATH"], "HOME": tmp, "TEXINPUTS": f"{ROOT / 'tex'}:"}
+                env = locked.environment(tmp)
                 for name, paper in (("letter-sized-contract", "letterpaper"),
                                     ("legal-sized-report", "legalpaper")):
                     (work / f"{name}.tex").write_text(SOURCE % paper)

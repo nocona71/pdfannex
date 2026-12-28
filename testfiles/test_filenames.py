@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,13 +15,16 @@ CLI = ROOT / "cli" / "pdfannex"
 ENGINES = ("pdflatex", "xelatex", "lualatex")
 NEEDS = all(shutil.which(tool) for tool in (*ENGINES, "texlua", "pdftotext"))
 
+# Windows limits the whole path to 260 characters.
+LONG = 100 if os.name == "nt" else 200
+
 # (file name, spelling in the document if it differs from the name)
 SUPPORTED = [
     ("a$b.pdf", None), ("a^b.pdf", None), ("a~b.pdf", None), ("a{b}.pdf", None),
     ("a'b.pdf", None), ("a`b.pdf", None), ("a<b>.pdf", None), ("|a.pdf", None),
     ("a|b.pdf", None), ("a*b.pdf", None), ("a!;.pdf", None), ("a[1](2).pdf", None),
     ("a,b=c.pdf", None), ("a+@:.pdf", None), (" a.pdf", None), ("a .pdf", None),
-    ("a.b..c.pdf", None), ("a.PDF", None), (".a.pdf", None), ("n" * 200 + ".pdf", None),
+    ("a.b..c.pdf", None), ("a.PDF", None), (".a.pdf", None), ("n" * LONG + ".pdf", None),
     (unicodedata.normalize("NFC", "é.pdf"), None),
     (unicodedata.normalize("NFD", "é.pdf"), None),
     ("文書.pdf", None), ("ملف.pdf", None),
@@ -40,6 +44,9 @@ REFUSED = [
     ("a\tb.pdf", None, NOT_FOUND, False),   # TeX reads a tab as a space
     ("a^^41.pdf", None, NOT_FOUND, False),  # TeX notation for "A"
 ]
+if os.name == "nt":  # Windows has no such file names
+    SUPPORTED, REFUSED = ([case for case in cases if not re.search(r'[<>:"|?*\\\x00-\x1f]', case[0])]
+                          for cases in (SUPPORTED, REFUSED))
 EMOJI = "a\U0001F600.pdf"
 
 

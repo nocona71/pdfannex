@@ -28,7 +28,9 @@ make test    # l3build regression tests
 make doc     # manual; fails on overfull boxes
 ```
 
-CI also tests the built archives in a clean container and the CLI on Windows.
+CI also tests the built archives in a clean container. The Compatibility workflow
+runs the CLI and document tests on Linux, macOS and Windows with the current
+TeX Live, for each pull request and once a week.
 
 Look at the pages of any PDF you changed: nothing may stick out of the text
 area.

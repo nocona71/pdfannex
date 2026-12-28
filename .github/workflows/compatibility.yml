@@ -1,0 +1,138 @@
+name: Compatibility
+
+# Complements ci.yml, which runs the full suite with Ubuntu's older TeX Live.
+# Here the tests run with the current TeX Live on each platform. The weekly run
+# notices when a new TeX Live or runner image breaks something.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  platform:
+    name: ${{ matrix.os }}, ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        group: [cli, filenames, documents]
+        include:
+          - group: cli
+            tests: test_cli
+          - group: filenames
+            tests: test_filenames
+          - group: documents
+            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pagination
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: testfiles
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4.4.0
+        with:
+          packages: &packages >-
+            scheme-basic
+            bookmark
+            booktabs
+            changepage
+            eso-pic
+            etoolbox
+            geometry
+            ifmtarg
+            koma-script
+            latexmk
+            memoir
+            pdflscape
+            pdfpages
+            xcolor
+            xpatch
+            xetex
+
+      - name: Install Poppler
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils ;;
+            macOS) brew install poppler ;;
+            Windows) choco install poppler --yes --no-progress ;;
+          esac
+
+      # Tests skip themselves without these tools, which would look like success.
+      - name: Check the tools
+        run: |
+          for tool in texlua kpsewhich pdflatex xelatex lualatex latexmk pdftotext pdfinfo pdftoppm; do
+            command -v "$tool"
+          done
+          pdflatex --version | head -1
+
+      - name: Run the tests
+        run: python -m unittest --verbose --durations 10 ${{ matrix.tests }}
+
+      # The same documents, built only from the locked copies.
+      - name: Run the tests with locked sources
+        if: matrix.group == 'documents'
+        env:
+          PDFANNEX_TEST_LOCKED: "1"
+        run: python -m unittest --verbose test_dod test_geometry test_list_heading test_nup test_pagination
+
+  install:
+    name: ${{ matrix.os }}, install
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4.4.0
+        with:
+          packages: *packages
+
+      - name: Test the install scripts
+        run: |
+          bash --version | head -1
+          python3 -m unittest --verbose testfiles/test_tds_installer.py
+
+      # What a new user does: install the latest release, then init and latexmk.
+      - name: Install the latest release and build a document
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          bash -s -- --yes < scripts/install-latest.sh
+          mkdir "$RUNNER_TEMP/project"
+          cp testfiles/support/a1.pdf "$RUNNER_TEMP/project/a.pdf"
+          cd "$RUNNER_TEMP/project"
+          printf '%s\n' '\documentclass{article}' '\usepackage{pdfannex}' '\begin{document}' \
+            'Text.' '\includeannex{a.pdf}{A}' '\end{document}' > test.tex
+          pdfannex init
+          latexmk -pdf -interaction=nonstopmode test.tex
+          grep a.pdf pdfannex.lock
+          # Upgrading replaces the installed version.
+          bash -s -- --yes < "$GITHUB_WORKSPACE/scripts/install-latest.sh"

@@ -51,8 +51,7 @@ class Geometry(unittest.TestCase):
             (cls.dir / f"{name}.tex").write_text(RULE % paper)
             run(["pdflatex", "-interaction=batchmode", f"{name}.tex"], cls.dir)
         (cls.dir / "host.tex").write_text(HOST)
-        env = {"PATH": __import__("os").environ["PATH"], "HOME": str(cls.dir),
-               "TEXINPUTS": f"{ROOT / 'tex'}:"}
+        env = locked.environment(cls.dir)
         locked.lock_inputs(cls.dir, "host", env, ["pdflatex", "-interaction=nonstopmode", "host.tex"])
         run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "host.tex"], cls.dir, env)
         run(["pdftoppm", "-r", "72", "-gray", "host.pdf", "p"], cls.dir)

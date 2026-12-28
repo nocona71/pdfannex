@@ -1,6 +1,5 @@
 """Check that nup packs the pages of one annex onto shared sheets."""
 
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,7 +38,7 @@ class Nup(unittest.TestCase):
             subprocess.run(["pdflatex", "-interaction=batchmode", "four.tex"], cwd=d,
                            check=True, capture_output=True)
             (d / "host.tex").write_text(HOST)
-            env = {"PATH": os.environ["PATH"], "HOME": tmp, "TEXINPUTS": f"{ROOT / 'tex'}:"}
+            env = locked.environment(tmp)
             locked.lock_inputs(d, "host", env, ["pdflatex", "-interaction=nonstopmode", "host.tex"])
             for _ in range(2):
                 subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",

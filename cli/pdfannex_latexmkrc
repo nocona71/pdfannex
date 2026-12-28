@@ -1,3 +1,4 @@
+use Cwd qw(abs_path);
 use File::Copy qw(copy);
 
 our $pre_tex_code;
@@ -9,12 +10,15 @@ for my $command (\$pdflatex, \$lualatex, \$xelatex) {
 
 sub pdfannex_latexmk_run {
     my (@args) = @_;
-    my $status = system('pdfannex', @args);
+    my $windows = $^O eq 'MSWin32';
+    my $status = $windows ? -1 : system('pdfannex', @args);
     if ($status == -1) {
-        # Installed without the pdfannex command: run the script itself.
+        # Installed without the pdfannex command: run the script itself. On
+        # Windows always, since a missing command cannot be told from a failure.
         my $script = `kpsewhich -format=texmfscripts pdfannex`;
         $script =~ s/\r?\n\z//;
         $status = system('texlua', $script, @args) if $script;
+        $status = system('pdfannex', @args) if $windows && !$script;
     }
     die "pdfannex latexmk integration: cannot run pdfannex: $!\n"
         if $status == -1;
@@ -24,6 +28,14 @@ sub pdfannex_latexmk_run {
             : "status " . ($status >> 8);
         die "pdfannex latexmk integration: pdfannex @args failed ($reason)\n";
     }
+}
+
+# On Windows, latexmk gives the full path of the project directory as $out_dir.
+sub pdfannex_latexmk_is_project_dir {
+    my ($dir) = @_;
+    my ($found, $project) = map { abs_path($_) // '' } ($dir, '.');
+    ($found, $project) = (lc $found, lc $project) if $^O eq 'MSWin32';
+    return $found eq $project;
 }
 
 sub pdfannex_latexmk_read {
@@ -48,7 +60,7 @@ push @{$hooks{after_xlatex_analysis}}, sub {
     my $requests_file = "$jobname.pdfannex-requests";
     die "pdfannex latexmk integration: $requests_file must not be a symbolic link\n"
         if -l $requests_file;
-    if (defined $out_dir && length $out_dir && $out_dir ne '.') {
+    if (defined $out_dir && length $out_dir && !pdfannex_latexmk_is_project_dir($out_dir)) {
         my $output_requests_file = "$out_dir/$requests_file";
         if (-f $output_requests_file) {
             copy($output_requests_file, $requests_file)

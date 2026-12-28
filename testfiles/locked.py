@@ -17,6 +17,14 @@ CLI = ROOT / "cli" / "pdfannex"
 ENABLED = os.environ.get("PDFANNEX_TEST_LOCKED") == "1"
 
 
+def environment(work):
+    """The environment for a build in `work` with this checkout's package.
+
+    Windows programs, PowerShell above all, need much of the surrounding one.
+    """
+    return dict(os.environ, HOME=str(work), TEXINPUTS=f"{ROOT / 'tex'}{os.pathsep}")
+
+
 def lock_inputs(work, jobname, env, first_build):
     """No-op unless enabled. first_build is the command that writes the requests."""
     if not ENABLED:
