@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.14.0...pdfannex-v0.15.0) (2026-12-28)
+
+
+### Features
+
+* follow LaTeX conventions for labels, options, words and files ([#112](https://github.com/nocona71/pdfannex/issues/112)) ([aba5104](https://github.com/nocona71/pdfannex/commit/aba5104aee0546895bf4bc206b1131bf8749d312))
+
 ## [0.14.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.13.0...pdfannex-v0.14.0) (2026-12-28)
 
 
