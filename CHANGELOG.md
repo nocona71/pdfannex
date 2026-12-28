@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.1...pdfannex-v0.11.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* accept page lists such as pages={1,3} ([#98](https://github.com/nocona71/pdfannex/issues/98)) ([16557b3](https://github.com/nocona71/pdfannex/commit/16557b3ef8d4106254b9acbc0245e0c52e556945))
+
 ## [0.11.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.0...pdfannex-v0.11.1) (2026-12-28)
 
 
