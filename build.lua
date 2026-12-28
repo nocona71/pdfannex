@@ -24,8 +24,8 @@ docfiledir = "doc"
 testfiledir = "testfiles"
 docfiles = { "examples/" }
 
-sourcefiles = { "pdfannex.sty" }
-installfiles = { "pdfannex.sty" }
+sourcefiles = { "pdfannex.sty", "pdfannex-words.def" }
+installfiles = { "pdfannex.sty", "pdfannex-words.def" }
 typesetfiles = { "pdfannex-doc.tex" }
 
 checkengines = { "pdftex", "luatex", "xetex" }

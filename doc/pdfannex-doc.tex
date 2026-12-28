@@ -96,6 +96,9 @@ Local paths are preserved literally, including percent sequences; for example:
 \includeannex{scans/literal\%41\_draft.pdf}{Draft}
 \end{verbatim}
 
+Files are found as with \verb|\includepdf|: the extension \texttt{.pdf} can be
+left out, and the folders of \verb|\graphicspath| are searched as well.
+
 Core tests cover spaces, Unicode, nested directories, \texttt{\%}, \texttt{\&},
 \texttt{\#}, \texttt{\_}, \texttt{?}, \texttt{=}, commas, \texttt{|},
 \verb|~|, and leading hyphens and spaces on pdfLaTeX, XeLaTeX and LuaLaTeX.
@@ -104,7 +107,7 @@ Other active characters or non-default catcodes are not guaranteed.
 Some names cannot be included, and the package says so:
 
 \begin{description}
-\item[Double quote, or no extension] Rename the file or lock it with
+\item[Double quote, or a file without an extension] Rename the file or lock it with
   \texttt{pdfannex prepare}.
 \item[Emoji and other characters beyond the Basic Multilingual Plane] XeLaTeX
   only: rename the file, lock it, or use LuaLaTeX.
@@ -190,6 +193,15 @@ first annex:
 \end{verbatim}
 In classes with chapters, use \texttt{chapter} instead of \texttt{section}.
 
+\paragraph{Change the words for a language}
+In German, French, Dutch, Italian, Spanish and Portuguese documents, ``Annex''
+and ``Annexes'' are translated. For another language or other words, use:
+\begin{verbatim}
+\pdfannexwords{polish}{Aneks}{Aneksy}
+\end{verbatim}
+The language has the name that \texttt{babel} uses. The options
+\texttt{annex-name} and \texttt{heading} set the words for all languages.
+
 \paragraph{Refer to a page range or a single page}
 \begin{verbatim}
 See pages \annexpageref{lease}--\annexpageref[last]{lease}.
@@ -228,13 +240,19 @@ any scheme name.
 \section{Command reference}
 
 \begin{description}
-\item[\texttt{\textbackslash usepackage\{pdfannex\}}]
+\item[\texttt{\textbackslash usepackage[options]\{pdfannex\}}]
 Loads the package and its required PDF inclusion, hyperlink and bookmark
-support.
+support. The options are those of \verb|\pdfannexsetup|. They need \LaTeX{}
+2022-06-01 or later.
 
 \item[\texttt{\textbackslash pdfannexsetup\{options\}}]
 Sets document-wide defaults for all later annexes.
 Local options on an inclusion override these defaults.
+
+\item[\texttt{\textbackslash pdfannexwords}]
+Syntax: \texttt{\{languages\}\{word for one annex\}\{word for several\}}. Sets
+\verb|\annexname| and \verb|\listannexname| for one or more languages, separated
+by commas.
 
 \item[\texttt{\textbackslash includeannex}]
 Syntax: \texttt{[options]\{file\}\{title\}}. Includes \emph{file} as one annex
@@ -242,7 +260,8 @@ with the given \emph{title}. It creates the
 next \verb|\theannex| counter value, the optional anchor and label, the optional
 list entry, table of contents entry and bookmark, and the requested PDF pages.
 Without \texttt{pages},
-all pages are included.
+all pages are included. A \verb|\label| directly after the command refers to the
+number, title and first page of the annex.
 
 \item[\texttt{\textbackslash NewAnnexSource}]
 Syntax: \texttt{\{\textbackslash command\}\{scheme\}}. Defines a resolver-backed
@@ -466,7 +485,8 @@ available, instead of showing a placeholder page (default false).
   entry it is at section level. An unknown level, or one that the class does not have, is an
   error.
 \item[\texttt{annex-name}, \texttt{heading}] Words used in bookmarks, list
-  and contents entries (\texttt{Annex}) and the list heading (\texttt{Annexes}).
+  and contents entries (default \verb|\annexname|) and the list heading (default
+  \verb|\listannexname|).
 \end{description}
 
 \end{document}

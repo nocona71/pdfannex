@@ -119,10 +119,15 @@ never a TeX or shell error.
 | TeX specials escaped as usual, Unicode, commas, `\|`, `~`, leading space | included | included |
 | raw braces `{}` | included | included |
 | double quote | refused | included |
-| no extension | refused | included |
+| no extension, `<name>.pdf` exists | included | included |
+| no extension in the file name itself | refused | included |
 | beyond the Basic Multilingual Plane (e.g. emoji) | refused on XeTeX only | included |
 | backslash, braces written `\{` `\}` | refused | refused |
 | consecutive spaces, tabs, `^^` notation | not found | not found |
+
+A plain file is looked for as `\includepdf` does: also with `.pdf` added and in
+the folders of `\graphicspath`. The source key is the path that was found
+(decision 0068).
 
 TeX rewrites the names in the last row while reading the document, so the
 package never sees them as written.
@@ -209,6 +214,9 @@ Provide:
   pagination=inherit
 }
 ```
+
+The same keys are accepted as package options. Options of the document class
+MUST be ignored (decision 0068).
 
 Required global properties:
 

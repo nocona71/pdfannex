@@ -61,7 +61,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0054 | [Squash-merge pull requests](0054-squash-merge-only.md) | accepted |
 | 0055 | [Check prerequisites before each make target](0055-check-prerequisites-first.md) | accepted |
 | 0056 | [The CLI treats the project directory as untrusted](0056-treat-project-directory-as-untrusted.md) | accepted |
-| 0057 | [Include a file name or refuse it by name](0057-file-name-support.md) | accepted |
+| 0057 | [Include a file name or refuse it by name](0057-file-name-support.md) | accepted; names without extension changed by 0068 |
 | 0058 | [Explain pdfannex with a README comic](0058-readme-comic.md) | accepted |
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
@@ -72,3 +72,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0065 | [Annexes in the table of contents](0065-toc-entry.md) | accepted |
 | 0066 | [References to any page of an annex](0066-page-references.md) | accepted |
 | 0067 | [Standard references to annex labels](0067-standard-references.md) | accepted |
+| 0068 | [Follow LaTeX conventions](0068-latex-conventions.md) | accepted (partly supersedes 0057) |

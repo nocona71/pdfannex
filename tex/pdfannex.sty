@@ -50,8 +50,25 @@
 \dim_new:N \l__pdfannex_margin_dim
 \dim_new:N \l__pdfannex_footer_dim
 
-\tl_set:Nn \l__pdfannex_annexname_tl { Annex }
-\tl_set:Nn \l__pdfannex_heading_tl { Annexes }
+% \pdfannexwords{languages}{word for one annex}{word for several}; the words of
+% the package are in pdfannex-words.def. \languagename is looked up at each use,
+% so the word follows every change of language, also to one without own words.
+\NewDocumentCommand \pdfannexwords { m m m }
+  { \clist_map_inline:nn {#1} { \cs_gset:cpn { __pdfannex_words_##1: } { {#2} {#3} } } }
+\cs_new:Npn \__pdfannex_word:Nn #1#2
+  {
+    \cs_if_exist:cTF { __pdfannex_words_ \cs_if_exist_use:N \languagename : }
+      {
+        \exp_last_unbraced:Nv #1
+          { __pdfannex_words_ \cs_if_exist_use:N \languagename : }
+      }
+      {#2}
+  }
+% As with \figurename, a document can redefine these commands.
+\providecommand \annexname { \__pdfannex_word:Nn \use_i:nn { Annex } }
+\providecommand \listannexname { \__pdfannex_word:Nn \use_ii:nn { Annexes } }
+\tl_set:Nn \l__pdfannex_annexname_tl { \annexname }
+\tl_set:Nn \l__pdfannex_heading_tl { \listannexname }
 
 \keys_define:nn { pdfannex }
   {
@@ -150,8 +167,19 @@
 
 \pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit , toc = none }
 
+% Package options are the keys of \pdfannexsetup. The options of the class are
+% hidden meanwhile: KOMA-Script, for example, has an option toc with other values.
+\cs_if_exist:NT \ProcessKeyOptions
+  {
+    \cs_set_eq:NN \__pdfannex_class_options: \@raw@classoptionslist
+    \cs_gset_eq:NN \@raw@classoptionslist \scan_stop:
+    \ProcessKeyOptions [ pdfannex ]
+    \cs_gset_eq:NN \@raw@classoptionslist \__pdfannex_class_options:
+  }
+
 \NewDocumentCommand \includeannex { O{} m m }
   {
+    \__pdfannex_step:n {#3}
     \group_begin:
       \tl_clear:N \l__pdfannex_label_tl
       \tl_set:Nn \l__pdfannex_pages_tl { - }
@@ -170,7 +198,6 @@
           \file_if_exist:VF \l__pdfannex_file_tl
             { \msg_error:nnV { pdfannex } { file-not-found } \l__pdfannex_file_tl }
         }
-      \stepcounter { annex }
       \str_if_eq:VnT \l__pdfannex_pagination_tl { continue }
         {
           \clearpage
@@ -188,6 +215,48 @@
         }
     \group_end:
   }
+
+% A \label after the annex refers to it, so this runs outside the group. The link
+% target is the one on the first annex page; \refstepcounter would add another.
+\cs_new_protected:Npn \__pdfannex_step:n #1
+  {
+    \cs_if_exist_use:N \LinkTargetOff
+    \refstepcounter { annex }
+    \cs_if_exist_use:N \LinkTargetOn
+    \tl_set:Nx \@currentHref { pdfannex.\theannex }
+    \tl_gclear:N \g__pdfannex_first_page_tl
+    \NR@gettitle {#1}
+  }
+
+% A \label is written when its page is output. Directly after an annex that is the
+% next page, or never at the end of the document. Such a label is therefore
+% written at once, with the first page of the annex. The hook runs in the group
+% of \label.
+\tl_new:N \g__pdfannex_first_page_tl
+\cs_new_protected:Npn \__pdfannex_label_hook:
+  {
+    \bool_lazy_all:nT
+      {
+        { \legacy_if_p:n { @filesw } }
+        { \mode_if_vertical_p: }
+        { \dim_compare_p:nNn { \tex_pagegoal:D } = { \c_max_dim } }
+        { ! \tl_if_empty_p:N \g__pdfannex_first_page_tl }
+        { \str_if_eq_p:ee { \@currentHref } { pdfannex.\theannex } }
+      }
+      {
+        \tl_set_eq:NN \thepage \g__pdfannex_first_page_tl
+        \cs_set_eq:NN \protected@write \__pdfannex_write_now:nnn
+      }
+  }
+\cs_new_protected:Npn \__pdfannex_write_now:nnn #1#2#3
+  {
+    \group_begin:
+      #2
+      \cs_set_eq:NN \protect \@unexpandable@protect
+      \tex_immediate:D \tex_write:D #1 {#3}
+    \group_end:
+  }
+\AddToHook { label } { \__pdfannex_label_hook: }
 
 % \NewAnnexSource{\includefoo}{foo} defines \includefoo[opts]{ref}{title} as
 % \includeannex[opts]{pdfannex://foo/ref}{title}. The scheme is any name; the
@@ -287,6 +356,52 @@
 \cs_generate_variant:Nn \tl_replace_all:Nnn { Nnx }
 \prg_generate_conditional_variant:Nnn \regex_match:nn { nV } { T , F , TF }
 
+% Look for a plain file where \includepdf would: also with .pdf added, and in the
+% folders of \graphicspath. The path found becomes the key, so the CLI gets a name
+% it can open. A locked file counts as found even if the original is gone.
+% Remote sources and names that need special care are left as written.
+\seq_new:N \g__pdfannex_dirs_seq
+\tl_new:N \l__pdfannex_written_tl
+\bool_new:N \l__pdfannex_extension_bool
+\cs_new_protected:Npn \__pdfannex_find_file:
+  {
+    \regex_match:nVF { \A pdfannex:// | \A [|\ ] | \" | \\ } \l__pdfannex_key_str
+      {
+        \tl_set_eq:NN \l__pdfannex_written_tl \l__pdfannex_file_tl
+        \regex_match:nVTF { \. [^/]* \Z } \l__pdfannex_key_str
+          { \bool_set_true:N \l__pdfannex_extension_bool }
+          { \bool_set_false:N \l__pdfannex_extension_bool }
+        \bool_set_false:N \l__pdfannex_tmp_bool
+        \__pdfannex_try_folder:n { }
+        \seq_map_function:NN \g__pdfannex_dirs_seq \__pdfannex_try_folder:n
+        \bool_if:NF \l__pdfannex_tmp_bool
+          {
+            \tl_set_eq:NN \l__pdfannex_file_tl \l__pdfannex_written_tl
+            \__pdfannex_make_key:
+          }
+      }
+  }
+\cs_new_protected:Npn \__pdfannex_try_folder:n #1
+  {
+    \bool_if:NTF \l__pdfannex_extension_bool
+      { \__pdfannex_try:nn {#1} { } \__pdfannex_try:nn {#1} { .pdf } }
+      { \__pdfannex_try:nn {#1} { .pdf } \__pdfannex_try:nn {#1} { } }
+  }
+\cs_new_protected:Npn \__pdfannex_try:nn #1#2
+  {
+    \bool_if:NF \l__pdfannex_tmp_bool
+      {
+        \tl_set:Nx \l__pdfannex_file_tl
+          { \exp_not:n {#1} \exp_not:V \l__pdfannex_written_tl #2 }
+        \__pdfannex_make_key:
+        \cs_if_exist:cTF { __pdfannex_res_ \l__pdfannex_hex_str }
+          { \bool_set_true:N \l__pdfannex_tmp_bool }
+          {
+            \file_if_exist:VT \l__pdfannex_file_tl
+              { \bool_set_true:N \l__pdfannex_tmp_bool }
+          }
+      }
+  }
 \cs_new_protected:Npn \__pdfannex_resolve:n #1
   {
     \group_begin:
@@ -298,9 +413,16 @@
       % A literal tilde; XeTeX cannot open the active character.
       \char_set_active_eq:nN { `\~ } \c_tilde_str
       \tl_gset:Nx \g__pdfannex_tmp_tl { #1 }
+      \seq_gclear:N \g__pdfannex_dirs_seq
+      \cs_if_exist:NT \Ginput@path
+        {
+          \tl_map_inline:Nn \Ginput@path
+            { \seq_gput_right:Nx \g__pdfannex_dirs_seq { ##1 } }
+        }
     \group_end:
     \tl_set_eq:NN \l__pdfannex_file_tl \g__pdfannex_tmp_tl
     \__pdfannex_make_key:
+    \__pdfannex_find_file:
     \__pdfannex_write_request:
     \bool_set_true:N \l__pdfannex_found_bool
     \bool_set_false:N \l__pdfannex_placeholder_bool
@@ -519,6 +641,7 @@
 \cs_new_protected:Npn \__pdfannex_first_page:
   {
     \hypertarget { pdfannex.\theannex } { }
+    \tl_gset:Nx \g__pdfannex_first_page_tl { \thepage }
     \tl_if_empty:NF \l__pdfannex_label_tl
       {
         \protected@write \@auxout { }
@@ -565,8 +688,28 @@
       }
   }
 
+% The .aux file is read again at the end of the run. If its entries differ from
+% those read at the beginning, LaTeX says that labels may have changed.
+\tl_new:N \g__pdfannex_entries_tl
+\tl_new:N \g__pdfannex_old_entries_tl
+\cs_new_protected:Npn \__pdfannex_note_entry:n #1
+  { \tl_gput_right:Nx \g__pdfannex_entries_tl { \tl_to_str:n { {#1} } } }
+\AtBeginDocument
+  {
+    \tl_gset_eq:NN \g__pdfannex_old_entries_tl \g__pdfannex_entries_tl
+    \tl_gclear:N \g__pdfannex_entries_tl
+  }
+\AddToHook { enddocument / afteraux }
+  {
+    \legacy_if:nT { @filesw }
+      {
+        \tl_if_eq:NNF \g__pdfannex_old_entries_tl \g__pdfannex_entries_tl
+          { \legacy_if_set_true:n { @tempswa } }
+      }
+  }
 \cs_new_protected:cpn { pdfannex@newlabel } #1#2#3
   {
+    \__pdfannex_note_entry:n { {#1} {#2} {#3} }
     \cs_gset:cpn { __pdfannex_ref_#1 } { {#2} {#3} }
   }
 % Separate from \pdfannex@newlabel, so that .aux files of older versions and
@@ -574,6 +717,7 @@
 \seq_new:N \g__pdfannex_labels_seq
 \cs_new_protected:cpn { pdfannex@title } #1#2
   {
+    \__pdfannex_note_entry:n { {#1} {#2} }
     \cs_gset:cpn { __pdfannex_title_#1 } {#2}
     \seq_gput_right:Nn \g__pdfannex_labels_seq {#1}
   }
@@ -581,12 +725,14 @@
 % last one stays recorded as "last".
 \cs_new_protected:cpn { pdfannex@sheet } #1#2#3#4
   {
+    \__pdfannex_note_entry:n { {#1} {#2} {#3} {#4} }
     \cs_gset:cpn { __pdfannex_sheet_#1_#2 } { {#3} {#4} }
     \cs_gset:cpn { __pdfannex_sheet_#1_last } { {#3} {#4} }
   }
 % Read side: .aux is processed with @ and _ as letters via \@input.
 \cs_new_protected:cpn { pdfannex@loa } #1#2#3
   {
+    \__pdfannex_note_entry:n { {#1} {#2} {#3} }
     \tl_gput_right:Nn \g__pdfannex_loa_tl
       { \__pdfannex_loa_line:nnn {#1} {#2} {#3} }
   }
@@ -631,8 +777,25 @@
 
 \NewDocumentCommand \annexref { m }
   {
-    \hyperlink { pdfannex. \__pdfannex_ref_num:n {#1} }
+    \__pdfannex_link:nnn { } {#1}
       { \l__pdfannex_annexname_tl \c_space_tl \__pdfannex_ref_num:n {#1} }
+  }
+% #1 sheet or empty, #2 label, #3 text. An unknown target gives the same warning
+% as \ref, and no link.
+\cs_new_protected:Npn \__pdfannex_link:nnn #1#2#3
+  {
+    \str_if_eq:eeTF { \__pdfannex_target:nn {#1} {#2} } { ?? }
+      {
+        \G@refundefinedtrue
+        \@latex@warning
+          {
+            Reference~`#2'~
+            \cs_if_exist:cT { __pdfannex_ref_#2 } { (page~#1~of~the~annex)~ }
+            on~page~\thepage \c_space_tl undefined
+          }
+        #3
+      }
+      { \hyperlink { pdfannex. \__pdfannex_target:nn {#1} {#2} } {#3} }
   }
 % #1 \use_i:nn for the target or \use_ii:nn for the page, #2 sheet, #3 label.
 % The sheet is lowercased because \MakeUppercase turns [last] into [LAST].
@@ -665,9 +828,9 @@
       { \__pdfannex_sheet:Nnn \use_ii:nn {#1} {#2} }
   }
 \NewDocumentCommand \annexlink { O{} m m }
-  { \hyperlink { pdfannex. \__pdfannex_target:nn {#1} {#2} } {#3} }
+  { \__pdfannex_link:nnn {#1} {#2} {#3} }
 \NewDocumentCommand \annexpageref { O{} m }
-  { \hyperlink { pdfannex. \__pdfannex_target:nn {#1} {#2} } { \__pdfannex_page:nn {#1} {#2} } }
+  { \__pdfannex_link:nnn {#1} {#2} { \__pdfannex_page:nn {#1} {#2} } }
 
 % Let \ref, \pageref, \nameref and \autoref find annex labels. A \newlabel in the
 % .aux file would clash with a \label of the same name in the document, so
@@ -756,5 +919,8 @@
   { Use~another~level~or~toc=none. }
 
 \ExplSyntaxOff
+
+\InputIfFileExists{pdfannex-words.def}{}
+  {\PackageWarningNoLine{pdfannex}{File pdfannex-words.def not found; using English words}}
 
 \endinput

@@ -82,7 +82,7 @@ class Packaging(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             names = set(zipfile.ZipFile(project / "pdfannex-ctan.zip").namelist())
-            for n in ("pdfannex/pdfannex.sty", "pdfannex/README.md",
+            for n in ("pdfannex/pdfannex.sty", "pdfannex/pdfannex-words.def", "pdfannex/README.md",
                       "pdfannex/CHANGELOG.md", "pdfannex/LICENSE",
                       "pdfannex/pdfannex-doc.tex", "pdfannex/pdfannex-doc.pdf",
                       "pdfannex/scripts/pdfannex/pdfannex",
@@ -93,6 +93,7 @@ class Packaging(unittest.TestCase):
             tds = set(zipfile.ZipFile(
                 project / "build/distrib/tds/pdfannex.tds.zip").namelist())
             self.assertIn("tex/latex/pdfannex/pdfannex.sty", tds)
+            self.assertIn("tex/latex/pdfannex/pdfannex-words.def", tds)
             self.assertIn("scripts/pdfannex/pdfannex", tds)
             self.assertIn("scripts/pdfannex/pdfannex-lib.lua", tds)
             self.assertIn("scripts/pdfannex/pdfannex_latexmkrc", tds)

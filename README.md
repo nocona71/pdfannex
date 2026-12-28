@@ -102,6 +102,11 @@ LuaLaTeX and XeLaTeX work too.
 To list annexes in `\tableofcontents` as well, add the option `toc=section`, or
 `toc=chapter` in classes with chapters.
 
+Options for all annexes can also be given to the package, for example
+`\usepackage[toc=section]{pdfannex}`. The words "Annex" and "Annexes" follow the
+language of the document in German, French, Dutch, Italian, Spanish and Portuguese.
+[Adding a language](CONTRIBUTING.md#add-a-language) takes one line.
+
 To call them "Appendix A", "Appendix B" and so on, add this to the preamble:
 
 ```latex
@@ -169,8 +174,8 @@ the [security specification](spec/11-security-and-pdf-limitations.md).
 
 | Symptom | What to do |
 |---|---|
-| References show `??` or the list of annexes is empty | Run LaTeX again. |
-| `File '...' not found` | Check the path, which is relative to the directory you run LaTeX in. |
+| References show `??` or the list of annexes is empty | Run LaTeX again. If the log still says `Reference '...' undefined`, check the label. |
+| `File '...' not found` | Check the path, which is relative to the directory you run LaTeX in. The folders of `\graphicspath` are searched too. |
 | `pdfannex: command not found` | Add `~/.local/bin` to your `PATH`, or run `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`. |
 | A page says `This page is a placeholder` | The remote PDF is not available; the page gives the reason. Run `pdfannex prepare document.tex` for the full message, then LaTeX again. |
 | `Source '...' is not resolved` | The same, but `strict` is set, or the source is a `pdfannex://file/` path. |
