@@ -54,7 +54,8 @@ name tests, `./scripts/check other` everything else.
 
 CI also tests the built archives in a clean container. The Compatibility workflow
 runs the CLI and document tests on Linux, macOS and Windows with the current
-TeX Live, for each pull request and once a week.
+TeX Live, for each pull request, after each merge and once a week. It skips pull
+requests that change only `.md` files, `doc/`, `docs/` or `spec/`.
 
 Look at the pages of any PDF you changed: nothing may stick out of the text
 area.
