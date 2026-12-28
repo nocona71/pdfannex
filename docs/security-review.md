@@ -36,6 +36,10 @@ Listed under "Trust Boundary" in
 [spec/11](../spec/11-security-and-pdf-limitations.md). In addition,
 `scripts/install-latest.sh` does not verify checksums of its downloads.
 
+On Windows, LuaTeX does not recognise symbolic links, so links in a project are
+not refused there. Creating links on Windows needs administrator rights or
+developer mode, and Git for Windows checks them out as plain files by default.
+
 The Windows search order for `texlua` and `powershell.exe` comes from reading
 the code and is not verified.
 

@@ -58,6 +58,7 @@ jobs:
           packages: &packages >-
             scheme-basic
             bookmark
+            booktabs
             eso-pic
             etoolbox
             geometry
@@ -67,6 +68,7 @@ jobs:
             pdflscape
             pdfpages
             xcolor
+            xpatch
             xetex
 
       - name: Install Poppler
