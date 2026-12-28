@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.12.0...pdfannex-v0.13.0) (2026-12-28)
+
+
+### Features
+
+* refer to the last page and inner pages of an annex ([#104](https://github.com/nocona71/pdfannex/issues/104)) ([d882005](https://github.com/nocona71/pdfannex/commit/d882005300335433a65cc084051457a8cadd8c7c))
+
 ## [0.12.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.2...pdfannex-v0.12.0) (2026-12-28)
 
 
