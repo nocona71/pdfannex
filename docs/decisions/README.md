@@ -49,7 +49,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0042 | [Use the CTAN form for initial package submission](0042-ctan-web-form-for-initial-submission.md) | accepted |
 | 0043 | [Make CTAN submission a manual release action](0043-manual-ctan-release-action.md) | partly superseded by 0045 |
 | 0044 | [Class-neutral, overridable annex list heading](0044-class-neutral-annex-list-heading.md) | accepted |
-| 0045 | [Attach release assets automatically](0045-attach-release-assets-automatically.md) | accepted |
+| 0045 | [Attach release assets automatically](0045-attach-release-assets-automatically.md) | accepted; publishing changed by 0061 |
 | 0046 | [Add custom text to annex hyperlinks](0046-custom-annex-link-text.md) | accepted |
 | 0047 | [No overfull boxes in generated PDFs](0047-no-overfull-boxes-in-pdfs.md) | accepted |
 | 0048 | [Ship the install script with each release](0048-release-install-script.md) | partly superseded by 0049 |
@@ -65,3 +65,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0058 | [Explain pdfannex with a README comic](0058-readme-comic.md) | accepted |
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
+| 0061 | [Publish a release once it has its files](0061-publish-complete-releases.md) | accepted |

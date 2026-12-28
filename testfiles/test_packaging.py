@@ -1,5 +1,6 @@
 """Validate version metadata and the CTAN archive layout."""
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -45,6 +46,14 @@ class Packaging(unittest.TestCase):
             cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), f"pdfannex {match.group(1)}")
+
+    def test_release_is_published_after_its_files_are_attached(self):
+        config = json.loads((ROOT / ".release-please-config.json").read_text())
+        self.assertTrue(config["draft"])
+        # Without the tag, Release Please cannot find a draft release again.
+        self.assertTrue(config["force-tag-creation"])
+        text = (ROOT / ".github/workflows/ctan-release.yml").read_text()
+        self.assertLess(text.index("gh release upload"), text.index("--draft=false"))
 
     def test_release_workflow_tag_prefix(self):
         text = (ROOT / ".github/workflows/ctan-release.yml").read_text()
