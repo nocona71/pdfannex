@@ -656,14 +656,15 @@
       {
         \protected@write \@auxout { }
           {
-            \string \pdfannex@loa
+            \string \pdfannex@entry
               { \theannex } { \l__pdfannex_title_tl } { \thepage }
           }
+        \__pdfannex_contents_entry:nn { lpa } { annex }
       }
     \bool_lazy_or:nnF
       { \str_if_eq_p:Vn \l__pdfannex_toc_tl { none } }
       { ! \cs_if_exist_p:N \tableofcontents }
-      { \exp_args:NV \__pdfannex_toc_entry:n \l__pdfannex_toc_tl }
+      { \exp_args:NnV \__pdfannex_contents_entry:nn { toc } \l__pdfannex_toc_tl }
     \bool_if:NT \l__pdfannex_bookmark_bool
       {
         \bookmark
@@ -672,17 +673,16 @@
       }
   }
 
-% Not \addcontentsline: with hyperref it links to the last anchor, usually the
-% section before the annex, and adds a second bookmark.
-\cs_new_protected:Npn \__pdfannex_toc_entry:n #1
+% #1 file extension, #2 level. The entry links to \@currentHref. The bookmark is made
+% separately, so hyperref must not add one; it does so for the file bookmarkstype.
+\cs_new_protected:Npn \__pdfannex_contents_entry:nn #1#2
   {
-    \addtocontents { toc }
-      {
-        \protect \contentsline {#1}
-          { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
-          { \thepage } { pdfannex.\theannex }
-        \protected@file@percent
-      }
+    \group_begin:
+      \hypersetup { bookmarkstype = pdfannex }
+      \tl_set:Nx \@currentHref { pdfannex.\theannex }
+      \addcontentsline {#1} {#2}
+        { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
+    \group_end:
   }
 
 % The .aux file is read again at the end of the run. If its entries differ from
@@ -726,20 +726,14 @@
     \cs_gset:cpn { __pdfannex_sheet_#1_#2 } { {#3} {#4} }
     \cs_gset:cpn { __pdfannex_sheet_#1_last } { {#3} {#4} }
   }
-% Read side: .aux is processed with @ and _ as letters via \@input.
-\cs_new_protected:cpn { pdfannex@loa } #1#2#3
-  {
-    \__pdfannex_note_entry:n { {#1} {#2} {#3} }
-    \tl_gput_right:Nn \g__pdfannex_loa_tl
-      { \__pdfannex_loa_line:nnn {#1} {#2} {#3} }
-  }
-\tl_new:N \g__pdfannex_loa_tl
-\cs_new_protected:Npn \__pdfannex_loa_line:nnn #1#2#3
-  {
-    \par\noindent
-    \hyperlink { pdfannex.#1 } { \l__pdfannex_annexname_tl \c_space_tl #1 :~#2 }
-    \dotfill~#3 \par
-  }
+% An entry of the list of annexes. Only noted, because LaTeX does not notice changes
+% in the contents files.
+\cs_new_protected:cpn { pdfannex@entry } #1#2#3
+  { \__pdfannex_note_entry:n { {#1} {#2} {#3} } }
+% In .aux files of version 0.15 and older.
+\cs_new_protected:cpn { pdfannex@loa } #1#2#3 { }
+% Prints an entry, as \l@section does for sections. #1 text, #2 page.
+\providecommand \l@annex [2] { \par \noindent #1 \dotfill ~ #2 \par }
 % The list heading is class-neutral: letter classes such as scrlttr2 define
 % no \section. Redefine \pdfannexheading to change it, for example to
 % \renewcommand \pdfannexheading [1] { \chapter* {#1} }.
@@ -756,7 +750,7 @@
 \NewDocumentCommand \listofannexes { }
   {
     \pdfannexheading { \l__pdfannex_heading_tl }
-    \g__pdfannex_loa_tl
+    \@starttoc { lpa }
   }
 
 \cs_new:Npn \__pdfannex_ref_num:n #1

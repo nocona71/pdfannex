@@ -280,8 +280,13 @@ bold heading otherwise, so the list also works in letter classes such as
 \begin{verbatim}
 \renewcommand\pdfannexheading[1]{\chapter*{#1}}
 \end{verbatim}
-Entries are accumulated in the \texttt{.aux} file, so run \LaTeX{} twice
-after annex changes.
+The list works like \verb|\listoffigures|: its entries are in a file with the
+extension \texttt{.lpa}, so run \LaTeX{} twice after annex changes. Packages for
+contents lists can style the entries, which have the type \texttt{annex}. With
+\texttt{titletoc}, for example:
+\begin{verbatim}
+\titlecontents{annex}[0pt]{}{}{}{\hfill\contentspage}
+\end{verbatim}
 
 \item[\texttt{\textbackslash annexref\{label\}}]
 Produces a linked annex name and number, such as ``Annex 2''. The label is

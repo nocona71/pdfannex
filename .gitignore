@@ -2,7 +2,7 @@
 *.log
 *.out
 *.toc
-*.loa
+*.lpa
 *.fls
 *.fdb_latexmk
 *.synctex.gz

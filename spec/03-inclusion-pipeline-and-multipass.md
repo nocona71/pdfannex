@@ -137,11 +137,12 @@ Entries MUST contain:
 
 Store semantic data rather than preformatted visual lines.
 
-Conceptually, one `.aux` entry carries the annex number, title and first
-document page:
+One entry of type `annex` in the contents file `<jobname>.lpa` carries the annex
+name, number and title, the first document page and the link target. It is written
+with `\addcontentsline` and printed by `\l@annex` (decision 0070):
 
 ```latex
-\pdfannex@loa{3}{Contract}{17}
+\contentsline{annex}{Annex 3: Contract}{17}{pdfannex.3}
 ```
 
 Do not persist:

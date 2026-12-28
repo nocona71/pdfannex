@@ -36,7 +36,7 @@ jobs:
           - group: filenames
             tests: test_filenames
           - group: documents
-            tests: test_classes test_conventions test_dod test_geometry test_list_heading test_nup test_pageref test_pages test_pagination test_ref test_toc
+            tests: test_classes test_contents_lists test_conventions test_dod test_geometry test_list_heading test_nup test_pageref test_pages test_pagination test_ref test_toc
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -75,6 +75,8 @@ jobs:
             pdflscape
             pdfpages
             polyglossia
+            titlesec
+            tocloft
             xcolor
             xetex
             xkeyval
