@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.1...pdfannex-v0.10.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* make latexmk builds work on Windows, and test every platform ([#88](https://github.com/nocona71/pdfannex/issues/88)) ([10f74bb](https://github.com/nocona71/pdfannex/commit/10f74bb24faa44b1fcd5a5ad32adfb2e80e19d48))
+
 ## [0.10.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.0...pdfannex-v0.10.1) (2026-12-28)
 
 
