@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.15.0...pdfannex-v0.15.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* ignore discarded pages with pagination=continue ([#115](https://github.com/nocona71/pdfannex/issues/115)) ([7bedee5](https://github.com/nocona71/pdfannex/commit/7bedee5eeb14952825813da9ebd4625a4200a272))
+
 ## [0.15.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.14.0...pdfannex-v0.15.0) (2026-12-28)
 
 
