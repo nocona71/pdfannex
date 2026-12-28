@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.11.0...pdfannex-v0.11.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* write the release date into the package ([#96](https://github.com/nocona71/pdfannex/issues/96)) ([fedbb46](https://github.com/nocona71/pdfannex/commit/fedbb4696d56684bc1b4d30789dcbbafde50e9ea))
+
 ## [0.11.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.2...pdfannex-v0.11.0) (2026-12-28)
 
 
