@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.15.1...pdfannex-v0.16.0) (2026-12-28)
+
+
+### Features
+
+* build the list of annexes as a standard contents list ([#117](https://github.com/nocona71/pdfannex/issues/117)) ([7b51fa0](https://github.com/nocona71/pdfannex/commit/7b51fa05eee149cc312f01ad2e8e006abfe9020c))
+
 ## [0.15.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.15.0...pdfannex-v0.15.1) (2026-12-28)
 
 
