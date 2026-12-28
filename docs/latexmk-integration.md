@@ -59,5 +59,6 @@ resolution map are stored.
 
 Already-locked builds use the project-local artifacts and do not contact
 resolvers. Upstream changes are never accepted automatically; use
-`pdfannex update document.tex` when you intend to advance a source. The
-integration does not modify global `latexmk` configuration.
+`pdfannex update document.tex` when you intend to advance a source. It keeps the
+locked PDF of a source that is no longer available. The integration does
+not modify global `latexmk` configuration.

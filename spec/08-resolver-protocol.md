@@ -219,7 +219,7 @@ C → success
 
 The CLI may preserve successfully acquired immutable artifacts.
 
-`prepare` locks the sources it obtained and records the others as unavailable. `update` MUST NOT commit an incomplete new project state, and an error other than unavailability MUST leave the lock unchanged.
+`prepare` locks the sources it obtained and records the others as unavailable. `update` keeps the lock entry of an unavailable source, MUST NOT replace its stored PDF by a placeholder, advances the others and MUST report that the update is incomplete. An error other than unavailability MUST leave the lock unchanged.
 
 ---
 

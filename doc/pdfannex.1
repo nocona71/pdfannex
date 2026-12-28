@@ -45,6 +45,8 @@ then shows a placeholder page for each missing PDF.
 .TP
 .B update document.tex
 Explicitly re-resolve all requested sources and advance the lock.
+If some PDFs are not available, keep their locked copies, update the others and
+exit with status 3. Any other error leaves the lock unchanged.
 .TP
 .B status document.tex
 Report whether locked sources changed upstream. Resolver-backed sources may

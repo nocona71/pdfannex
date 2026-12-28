@@ -70,7 +70,9 @@ commands:
   prepare   lock requested sources that are not locked yet (no resolver calls
             when everything is locked); regenerate the resolution map; exit
             status 3 if some PDFs are not available (LaTeX shows placeholders)
-  update    explicitly re-resolve all requested sources and advance the lock
+  update    explicitly re-resolve all requested sources and advance the lock;
+            keep the locked PDF of a source that is not available and exit
+            with status 3
   status    report whether locked sources changed upstream (read-only)
   verify    check lock, artifact store and resolution map locally
 
@@ -158,8 +160,8 @@ local function write_project_file(path, data)
   if not ok then die("cannot write " .. path .. ": " .. tostring(err)) end
 end
 
--- `prepare` succeeded, but some PDFs are not available.
-local EXIT_PLACEHOLDERS = 3
+-- The command succeeded, but some PDFs are not available.
+local EXIT_UNAVAILABLE = 3
 
 -- latexmk reads only the first of these that exists.
 local LATEXMKRC_NAMES = { ".latexmkrc", "latexmkrc" }
@@ -369,18 +371,24 @@ local function prepare(jobname, update)
   local old = load_lock()
   local new = { schema = 1, sources = {} }
   local todo, errors = {}, {}
-  local missing, missing_count, notes = {}, 0, {}
-  -- `update` must never replace a locked PDF by a placeholder.
+  local missing, missing_count, kept_count, notes = {}, 0, 0, {}
   local function unavailable(scheme, items, message, code)
-    if update or scheme == "file" or scheme == "?" or HARD_ERRORS[code] then
+    if scheme == "file" or scheme == "?" or HARD_ERRORS[code] then
       errors[#errors + 1] = message
       return
     end
     notes[#notes + 1] = message
     for _, item in ipairs(items) do
-      missing[item.id] = safe_code(code)
-      missing_count = missing_count + 1
-      new.sources[item.id] = item.locked
+      local entry = old.sources[item.id]
+      new.sources[item.id] = entry
+      -- `update` must never replace a locked PDF by a placeholder.
+      if update and entry and is_stored(entry.sha256) then
+        kept_count = kept_count + 1
+        notes[#notes + 1] = item.id .. ": not updated, the locked PDF is kept"
+      else
+        missing[item.id] = safe_code(code)
+        missing_count = missing_count + 1
+      end
     end
   end
 
@@ -460,7 +468,9 @@ local function prepare(jobname, update)
   if missing_count > 0 then
     io.stderr:write(string.format(
       "pdfannex: %d PDF(s) not available; LaTeX shows a placeholder page instead\n", missing_count))
-    return EXIT_PLACEHOLDERS
+  end
+  if missing_count + kept_count > 0 then
+    return EXIT_UNAVAILABLE
   end
   local changed = #todo
   print(string.format("pdfannex: %d source(s) locked, %d resolved", #requests, changed))

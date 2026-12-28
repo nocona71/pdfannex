@@ -66,7 +66,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
 | 0061 | [Publish a release once it has its files](0061-publish-complete-releases.md) | accepted |
-| 0062 | [Placeholder pages for unavailable PDFs](0062-placeholder-pages.md) | accepted (partly supersedes 0028) |
+| 0062 | [Placeholder pages for unavailable PDFs](0062-placeholder-pages.md) | accepted (partly supersedes 0028); `update` changed by 0071 |
 | 0063 | [Run the checks in parallel](0063-parallel-checks.md) | accepted |
 | 0064 | [Release Please writes the release date](0064-release-date.md) | accepted |
 | 0065 | [Annexes in the table of contents](0065-toc-entry.md) | accepted; way of writing the entry changed by 0070 |
@@ -75,3 +75,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0068 | [Follow LaTeX conventions](0068-latex-conventions.md) | accepted (partly supersedes 0057) |
 | 0069 | [Use the kernel's page counter](0069-kernel-page-counter.md) | accepted |
 | 0070 | [Standard contents lists](0070-standard-contents-lists.md) | accepted |
+| 0071 | [`update` keeps unavailable PDFs](0071-update-keeps-unavailable-pdfs.md) | accepted (partly supersedes 0062) |
