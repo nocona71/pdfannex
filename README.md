@@ -167,12 +167,10 @@ the [security specification](spec/11-security-and-pdf-limitations.md).
 pdfannex is written with AI assistance. Every release is reviewed by the
 maintainer before it is tagged, the package is tested against pdfLaTeX,
 LuaLaTeX and XeLaTeX, and the documentation is checked against the implemented
-behaviour — the current audit is in
-[docs/doc-audit-2026-12.md](docs/doc-audit-2026-12.md).
+behaviour.
 
 Release artifacts are published with a `SHA256SUMS` file so you can verify what
-you downloaded. The package is not on CTAN; it was submitted once and the
-maintainer chose to address the reviewers' points before submitting again.
+you downloaded.
 
 ## Maintainer
 
