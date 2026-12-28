@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.10.0...pdfannex-v0.10.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* state plainly that pdfannex is installed from GitHub releases ([#86](https://github.com/nocona71/pdfannex/issues/86)) ([15cd91b](https://github.com/nocona71/pdfannex/commit/15cd91b7d31a12a53b6755c90abf6e4f70fd6f55))
+
 ## [0.10.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.9.1...pdfannex-v0.10.0) (2026-12-27)
 
 
