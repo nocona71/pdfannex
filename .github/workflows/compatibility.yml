@@ -59,9 +59,11 @@ jobs:
             scheme-basic
             bookmark
             booktabs
+            changepage
             eso-pic
             etoolbox
             geometry
+            ifmtarg
             koma-script
             latexmk
             memoir
