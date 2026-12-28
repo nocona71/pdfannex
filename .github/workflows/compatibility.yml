@@ -57,21 +57,28 @@ jobs:
         with:
           packages: &packages >-
             scheme-basic
+            babel-german
             bookmark
             booktabs
             changepage
+            cleveref
             eso-pic
             etoolbox
+            filehook
+            fontspec
             geometry
             ifmtarg
             koma-script
             latexmk
+            makecmds
             memoir
             pdflscape
             pdfpages
+            polyglossia
             xcolor
-            xpatch
             xetex
+            xkeyval
+            xpatch
 
       - name: Install Poppler
         run: |

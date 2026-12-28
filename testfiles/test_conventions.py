@@ -107,6 +107,7 @@ class Conventions(unittest.TestCase):
             log = " ".join((self.dir / "host.log").read_text(errors="replace").split())
             self.assertEqual("may have changed" in log, expected, body)
 
+    @unittest.skipUnless(has_file("german.ldf"), "babel-german missing")
     def test_rerun_is_not_announced_forever(self):
         body = (r"""\shorthandon{"}\listofannexes\include{part}"""
                 r"""\includeannex[label=b,toc]{a3.pdf}{"Uber \emph{A \& B} 50\% \ss}""")
