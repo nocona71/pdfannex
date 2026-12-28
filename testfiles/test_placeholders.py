@@ -9,7 +9,7 @@ import unittest
 
 from test_cli import CLI, LATEX_ENGINES, NEEDS, PLAIN_NEEDS, ROOT, cli, sh
 
-SECRET = "https://archive.example.invalid"
+SERVER = "https://archive.example.invalid"
 DOC = r"""\documentclass{article}
 \usepackage{pdfannex}
 %s
@@ -40,7 +40,7 @@ for n in request:gmatch("pdfannex://mock/(%d+)") do
     local id = '{"id":"pdfannex://mock/' .. n .. '",'
     local code = read("ERROR-" .. n)
     if code then
-      out[#out + 1] = id .. '"error":{"code":"' .. code .. '","message":"SECRET failed"}}'
+      out[#out + 1] = id .. '"error":{"code":"' .. code .. '","message":"SERVER failed"}}'
     else
       out[#out + 1] = id .. '"resolved":"pdfannex://mock/' .. n .. '","artifact":{"path":"'
         .. dir .. '/pdf"}}'
@@ -48,7 +48,7 @@ for n in request:gmatch("pdfannex://mock/(%d+)") do
   end
 end
 io.write('{"protocolVersion":1,"results":[' .. table.concat(out, ",") .. ']}')
-""".replace("SECRET", SECRET)
+""".replace("SERVER", SERVER)
 
 
 class Project(unittest.TestCase):
@@ -145,12 +145,12 @@ class Placeholders(Project):
                 self.break_(1, code)
                 run = self.prepare()
                 self.assertEqual(run.returncode, 3, run.stderr)
-                self.assertIn(SECRET, run.stderr)
+                self.assertIn(SERVER, run.stderr)
                 self.assertEqual(self.latex().returncode, 0)
                 self.assertIn(reason, self.text())
                 self.assertIn(reason, self.log())
                 for name in ("host.pdf", "host.log", "pdfannex.lock", ".pdfannex/resolved.tex"):
-                    self.assertNotIn(SECRET.encode(), (self.project / name).read_bytes())
+                    self.assertNotIn(SERVER.encode(), (self.project / name).read_bytes())
 
     def test_unknown_code_cannot_inject_tex(self):
         self.latex(runs=1)
