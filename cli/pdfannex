@@ -68,7 +68,8 @@ commands:
             which makes pdfannex.sty record requests, and a .latexmkrc, which
             lets latexmk run the CLI (usage: pdfannex init [--no-latexmk])
   prepare   lock requested sources that are not locked yet (no resolver calls
-            when everything is locked); regenerate the resolution map
+            when everything is locked); regenerate the resolution map; exit
+            status 3 if some PDFs are not available (LaTeX shows placeholders)
   update    explicitly re-resolve all requested sources and advance the lock
   status    report whether locked sources changed upstream (read-only)
   verify    check lock, artifact store and resolution map locally
@@ -120,12 +121,18 @@ end
 
 -- Map from the source as written (hex) to the stored object. Entries come from
 -- the current requests; without a requests file, from what the lock recorded.
-local function map_text(lock, requests)
+-- `missing` maps sources that could not be fetched to an error code.
+local function map_text(lock, requests, missing)
   local rows = {}
   if requests then
     for _, r in ipairs(requests) do
       local entry = lock.sources[r.uri]
-      if entry then rows[#rows + 1] = { lib.hex_encode(r.raw), entry.sha256 } end
+      local code = missing and missing[r.uri]
+      if code then
+        rows[#rows + 1] = { lib.hex_encode(r.raw), code = code }
+      elseif entry then
+        rows[#rows + 1] = { lib.hex_encode(r.raw), entry.sha256 }
+      end
     end
   else
     for _, entry in pairs(lock.sources) do
@@ -135,7 +142,11 @@ local function map_text(lock, requests)
   table.sort(rows, function(a, b) return a[1] < b[1] end)
   local out = {}
   for _, row in ipairs(rows) do
-    out[#out + 1] = string.format("\\PdfAnnexProvideResolvedArtifact{%s}{%s}", row[1], object_path(row[2]))
+    if row.code then
+      out[#out + 1] = string.format("\\PdfAnnexProvideMissingArtifact{%s}{%s}", row[1], row.code)
+    else
+      out[#out + 1] = string.format("\\PdfAnnexProvideResolvedArtifact{%s}{%s}", row[1], object_path(row[2]))
+    end
   end
   return table.concat(out, "\n") .. "\n"
 end
@@ -146,6 +157,9 @@ local function write_project_file(path, data)
   if ok then ok, err = lib.atomic_write(path, data) end
   if not ok then die("cannot write " .. path .. ": " .. tostring(err)) end
 end
+
+-- `prepare` succeeded, but some PDFs are not available.
+local EXIT_PLACEHOLDERS = 3
 
 -- latexmk reads only the first of these that exists.
 local LATEXMKRC_NAMES = { ".latexmkrc", "latexmkrc" }
@@ -171,8 +185,8 @@ local function enable_latexmk()
   return true
 end
 
-local function write_map(lock, requests)
-  local text = map_text(lock, requests)
+local function write_map(lock, requests, missing)
+  local text = map_text(lock, requests, missing)
   if lib.read_file(MAP) == text then return end
   write_project_file(MAP, text)
 end
@@ -239,7 +253,8 @@ local function find_resolver(scheme)
   local name = "pdfannex-resolver-" .. scheme
   local found = lib.find_resolver(name)
   if found then return found end
-  return nil, "no resolver '" .. name .. "' found on PATH for scheme '" .. scheme .. "'"
+  return nil, "no resolver '" .. name .. "' found on PATH for scheme '" .. scheme .. "'",
+    "resolver-not-installed"
 end
 
 local function list(value)
@@ -257,15 +272,15 @@ end
 
 -- Returns resolver info after checking Protocol 1 compatibility, once per run.
 local function connect(scheme)
-  if describe_cache[scheme] then return table.unpack(describe_cache[scheme]) end
-  local exe, err = find_resolver(scheme)
+  if describe_cache[scheme] then return table.unpack(describe_cache[scheme], 1, 3) end
+  local exe, err, code = find_resolver(scheme)
   local result
   if not exe then
-    result = { nil, err }
+    result = { nil, err, code }
   else
-    local resp, rerr = lib.run_resolver(exe, { operation = "describe" })
+    local resp, rerr, rcode = lib.run_resolver(exe, { operation = "describe" })
     if not resp then
-      result = { nil, "resolver for '" .. scheme .. "': " .. rerr }
+      result = { nil, "resolver for '" .. scheme .. "': " .. rerr, rcode }
     else
       local compatible = false
       for _, v in ipairs(list(resp.protocolVersions)) do if v == 1 then compatible = true end end
@@ -283,29 +298,29 @@ local function connect(scheme)
     end
   end
   describe_cache[scheme] = result
-  return table.unpack(result)
+  return table.unpack(result, 1, 3)
 end
 
--- items: list of { id, source, ... }; returns map id -> result or nil, err.
+-- items: list of { id, source, ... }; returns map id -> result or nil, err, code.
 local function call(scheme, operation, items)
   if scheme == "file" then return file_call(operation, items) end
-  local info, err = connect(scheme)
-  if not info then return nil, err end
+  local info, err, code = connect(scheme)
+  if not info then return nil, err, code end
   if operation == "status" and not info.capabilities.status then return {} end
-  local resp, rerr = lib.run_resolver(info.exe,
+  local resp, rerr, rcode = lib.run_resolver(info.exe,
     { protocolVersion = 1, operation = operation, requests = items })
-  if not resp then return nil, rerr end
+  if not resp then return nil, rerr, rcode end
   local malformed = "resolver for '" .. scheme .. "' returned a malformed response"
   if not (optional(resp.error, "table") and optional(resp.results, "table")) then
-    return nil, malformed
+    return nil, malformed, "invalid-json"
   end
   if resp.error then
     return nil, "resolver for '" .. scheme .. "': " .. tostring(resp.error.code)
-                .. ": " .. tostring(resp.error.message)
+                .. ": " .. tostring(resp.error.message), resp.error.code
   end
   local byid = {}
   for _, r in ipairs(resp.results or {}) do
-    if not valid_result(r) then return nil, malformed end
+    if not valid_result(r) then return nil, malformed, "invalid-json" end
     byid[r.id] = r
   end
   return byid
@@ -331,6 +346,20 @@ local function store_object(data, sha)
   if not is_stored(sha) then write_project_file(object_path(sha), data) end
 end
 
+-- Mistakes in the document, the PDF or the resolver; everything else means that
+-- the PDF is not available at the moment, and LaTeX shows a placeholder page.
+local HARD_ERRORS = {
+  ["invalid-source"] = true, ["unsupported-source-option"] = true,
+  ["invalid-request"] = true, ["malformed-request"] = true,
+  ["invalid-artifact"] = true, ["invalid-json"] = true,
+}
+
+-- Resolver output is untrusted and the code ends up in TeX.
+local function safe_code(code)
+  if type(code) == "string" and #code <= 40 and code:find("^[a-z][a-z-]*$") then return code end
+  return "unavailable"
+end
+
 local function prepare(jobname, update)
   local requests = load_requests(jobname)
   if not requests then
@@ -340,6 +369,20 @@ local function prepare(jobname, update)
   local old = load_lock()
   local new = { schema = 1, sources = {} }
   local todo, errors = {}, {}
+  local missing, missing_count, notes = {}, 0, {}
+  -- `update` must never replace a locked PDF by a placeholder.
+  local function unavailable(scheme, items, message, code)
+    if update or scheme == "file" or scheme == "?" or HARD_ERRORS[code] then
+      errors[#errors + 1] = message
+      return
+    end
+    notes[#notes + 1] = message
+    for _, item in ipairs(items) do
+      missing[item.id] = safe_code(code)
+      missing_count = missing_count + 1
+      new.sources[item.id] = item.locked
+    end
+  end
 
   local raws = {}
   for _, r in ipairs(requests) do
@@ -363,16 +406,17 @@ local function prepare(jobname, update)
   for _, scheme in ipairs(order) do
     local items = {}
     for i, item in ipairs(groups[scheme]) do items[i] = { id = item.id, source = item.source } end
-    local results, err = call(scheme, "resolve", items)
+    local results, err, code = call(scheme, "resolve", items)
     if not results then
-      errors[#errors + 1] = err
+      unavailable(scheme, groups[scheme], err, code)
     else
       for _, item in ipairs(groups[scheme]) do
         local res = results[item.id]
         if not res then
           errors[#errors + 1] = item.id .. ": resolver returned no result"
         elseif res.error then
-          errors[#errors + 1] = item.id .. ": " .. tostring(res.error.code) .. ": " .. tostring(res.error.message)
+          unavailable(scheme, { item }, item.id .. ": " .. tostring(res.error.code) .. ": "
+            .. tostring(res.error.message), res.error.code)
         elseif type(res.artifact) ~= "table" or type(res.artifact.path) ~= "string" then
           errors[#errors + 1] = item.id .. ": resolver returned no artifact path"
         else
@@ -403,14 +447,21 @@ local function prepare(jobname, update)
     end
   end
 
-  -- Transactional: a failure leaves the old lock and map untouched.
+  -- Transactional: an error leaves the old lock and map untouched. A PDF that is
+  -- only unavailable does not hold back the others.
+  for _, note in ipairs(notes) do io.stderr:write("pdfannex: ", note, "\n") end
   if #errors > 0 then
     for _, e in ipairs(errors) do io.stderr:write("pdfannex: ", e, "\n") end
     return 1
   end
   local text = lib.json_encode(new, true) .. "\n"
   if lib.read_file(LOCK) ~= text then write_project_file(LOCK, text) end
-  write_map(new, requests)
+  write_map(new, requests, missing)
+  if missing_count > 0 then
+    io.stderr:write(string.format(
+      "pdfannex: %d PDF(s) not available; LaTeX shows a placeholder page instead\n", missing_count))
+    return EXIT_PLACEHOLDERS
+  end
   local changed = #todo
   print(string.format("pdfannex: %d source(s) locked, %d resolved", #requests, changed))
   return 0
@@ -431,7 +482,10 @@ local function verify(jobname)
       problem(src .. ": artifact is not a plausible PDF")
     end
   end
-  if lib.read_file(MAP) ~= map_text(lock, load_requests(jobname)) then
+  -- Sources without a PDF are reported below.
+  local map = lib.read_file(MAP)
+  map = map and map:gsub("\\PdfAnnexProvideMissingArtifact[^\n]*\n", "")
+  if (map == "" and "\n" or map) ~= map_text(lock, load_requests(jobname)) then
     problem(MAP .. " is missing or out of date; run 'pdfannex prepare'")
   end
   local requests = load_requests(jobname)

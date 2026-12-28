@@ -135,6 +135,15 @@ Sources other than plain files need a resolver, a TeXLua script named
 [`pdfannex-docstore`](https://github.com/nocona71/pdfannex-docstore) is a
 reference resolver and a starting point for your own.
 
+If a remote PDF cannot be fetched, the document still builds. A placeholder page
+shows the annex title and the reason, and the LaTeX log has a warning. The next
+`latexmk` or `pdfannex prepare` run tries again. A PDF that is already locked
+needs no server. For a final version, make missing PDFs an error:
+
+```latex
+\pdfannexsetup{strict}
+```
+
 ## Security
 
 Treat a project you received from someone else like its `.tex` files: LaTeX
@@ -152,8 +161,8 @@ the [security specification](spec/11-security-and-pdf-limitations.md).
 | References show `??` or the list of annexes is empty | Run LaTeX again. |
 | `File '...' not found` | Check the path, which is relative to the directory you run LaTeX in. |
 | `pdfannex: command not found` | Add `~/.local/bin` to your `PATH`, or run `texlua "$(kpsewhich -format=texmfscripts pdfannex)"`. |
-| `Source '...' is not resolved` | Run `pdfannex prepare document.tex`, then LaTeX again. |
-| `prepare` misses some `pdfannex://` sources | Build once without `-halt-on-error` first, so that all sources are recorded. |
+| A page says `This page is a placeholder` | The remote PDF is not available; the page gives the reason. Run `pdfannex prepare document.tex` for the full message, then LaTeX again. |
+| `Source '...' is not resolved` | The same, but `strict` is set, or the source is a `pdfannex://file/` path. |
 | `no document.pdfannex-requests; run LaTeX first` | Run `pdfannex init`, then LaTeX, then `prepare`. |
 | Installer reports `target already exists` | Files from a manual copy are in the way; remove them and install again. |
 

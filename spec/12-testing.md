@@ -104,6 +104,7 @@ locked rebuild → zero resolver calls
 exact recovery
 hash mismatch
 transactional rollback
+placeholder pages and strict mode
 resolution-map regeneration
 ```
 

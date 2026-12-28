@@ -419,11 +419,11 @@ function M.run_resolver(exe, request)
   local out = M.read_file(respfile)
   os.remove(reqfile); os.remove(respfile)
   if not okexec then
-    return nil, "resolver exited with status " .. tostring(code)
+    return nil, "resolver exited with status " .. tostring(code), "resolver-failed"
   end
   local parsed, perr = pcall(M.json_decode, out or "")
-  if not parsed then return nil, "resolver returned invalid JSON: " .. tostring(perr) end
-  if type(perr) ~= "table" then return nil, "resolver returned a malformed response" end
+  if not parsed then return nil, "resolver returned invalid JSON: " .. tostring(perr), "invalid-json" end
+  if type(perr) ~= "table" then return nil, "resolver returned a malformed response", "invalid-json" end
   return perr
 end
 

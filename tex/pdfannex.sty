@@ -37,6 +37,12 @@
 \bool_new:N \l__pdfannex_bookmark_bool
 \bool_new:N \l__pdfannex_list_bool
 \bool_new:N \l__pdfannex_frame_bool
+\bool_new:N \l__pdfannex_strict_bool
+\bool_new:N \l__pdfannex_placeholder_bool
+\int_new:N \g__pdfannex_placeholders_int
+\tl_new:N \l__pdfannex_reason_tl
+\tl_new:N \l__pdfannex_code_tl
+\tl_new:N \l__pdfannex_source_tl
 \bool_new:N \g__pdfannex_first_bool
 \dim_new:N \l__pdfannex_margin_dim
 \dim_new:N \l__pdfannex_footer_dim
@@ -62,6 +68,8 @@
     frame      .default:n = true ,
     bookmark   .default:n = true ,
     list       .default:n = true ,
+    strict     .bool_set:N = \l__pdfannex_strict_bool ,
+    strict     .default:n = true ,
   }
 
 % Physical pages shipped so far; lets pagination=continue survive classes
@@ -119,6 +127,11 @@
         {
           \bool_gset_true:N \g__pdfannex_first_bool
           \exp_args:NV \__pdfannex_include:n \l__pdfannex_file_tl
+        }
+      \bool_if:NT \l__pdfannex_placeholder_bool
+        {
+          \bool_gset_true:N \g__pdfannex_first_bool
+          \__pdfannex_placeholder_page:
         }
     \group_end:
   }
@@ -237,6 +250,7 @@
     \__pdfannex_make_key:
     \__pdfannex_write_request:
     \bool_set_true:N \l__pdfannex_found_bool
+    \bool_set_false:N \l__pdfannex_placeholder_bool
     \cs_if_exist:cTF { __pdfannex_res_ \l__pdfannex_hex_str }
       {
         % Rescan: pdfpages on XeTeX fails to count pages for a path of catcode-12 letters.
@@ -247,15 +261,116 @@
         \str_if_eq:eeTF { \str_range:Nnn \l__pdfannex_key_str { 1 } { 11 } } { pdfannex:// }
           {
             \bool_set_false:N \l__pdfannex_found_bool
-            \cs_if_exist:NTF \PdfAnnexLatexmkIntegration
-              { \msg_warning:nnV { pdfannex } { unresolved-source-latexmk } \l__pdfannex_key_str }
-              { \msg_error:nnV { pdfannex } { unresolved-source } \l__pdfannex_key_str }
+            \__pdfannex_unresolved:
           }
           { \__pdfannex_literal_name: }
       }
   }
 \NewDocumentCommand \PdfAnnexProvideResolvedArtifact { m m }
   { \cs_gset:cpx { __pdfannex_res_ \tl_to_str:n {#1} } { \tl_to_str:n {#2} } }
+% The CLI could not fetch the source; #2 is an error code of the resolver.
+\NewDocumentCommand \PdfAnnexProvideMissingArtifact { m m }
+  { \cs_gset:cpx { __pdfannex_missing_ \tl_to_str:n {#1} } { \tl_to_str:n {#2} } }
+
+% A remote PDF that is not available gives a placeholder page. Still errors:
+% strict mode, and pdfannex://file/ sources, which need no server.
+\cs_new_protected:Npn \__pdfannex_unresolved:
+  {
+    \cs_if_exist:cTF { __pdfannex_missing_ \l__pdfannex_hex_str }
+      {
+        \tl_set:Nx \l__pdfannex_code_tl
+          { \use:c { __pdfannex_missing_ \l__pdfannex_hex_str } }
+      }
+      { \tl_set:Nn \l__pdfannex_code_tl { not-fetched } }
+    \__pdfannex_set_reason:
+    \bool_set_true:N \l__pdfannex_placeholder_bool
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:Vn \l__pdfannex_code_tl { not-fetched } }
+      { \cs_if_exist_p:N \PdfAnnexLatexmkIntegration }
+      { \msg_warning:nnV { pdfannex } { unresolved-source-latexmk } \l__pdfannex_key_str }
+      {
+        \bool_lazy_or:nnTF
+          { \l__pdfannex_strict_bool }
+          { \str_if_eq_p:ee { \str_range:Nnn \l__pdfannex_key_str { 1 } { 16 } } { pdfannex://file/ } }
+          {
+            \msg_error:nnVV { pdfannex } { unresolved-source }
+              \l__pdfannex_key_str \l__pdfannex_reason_tl
+          }
+          {
+            \msg_warning:nnVV { pdfannex } { placeholder }
+              \l__pdfannex_key_str \l__pdfannex_reason_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnVV }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnVV }
+\cs_new_protected:Npn \__pdfannex_set_reason:
+  {
+    \tl_set:Nx \l__pdfannex_reason_tl
+      {
+        \str_case:VnF \l__pdfannex_code_tl
+          {
+            { not-fetched } { The~PDF~has~not~been~fetched~yet. }
+            { temporarily-unavailable }
+              { The~PDF~could~not~be~fetched:~the~server~did~not~respond. }
+            { authentication-required }
+              { The~PDF~could~not~be~fetched:~access~is~not~set~up~or~was~rejected. }
+            { permission-denied }
+              { The~PDF~could~not~be~fetched:~no~permission~to~read~this~document. }
+            { resource-not-found }
+              { The~PDF~could~not~be~fetched:~the~document~was~not~found. }
+            { unsupported-client }
+              { The~PDF~could~not~be~fetched:~a~required~program~is~not~installed. }
+            { resolver-not-installed }
+              { The~PDF~could~not~be~fetched:~the~resolver~for~this~source~is~not~installed. }
+          }
+          { The~PDF~could~not~be~fetched. }
+      }
+  }
+\cs_generate_variant:Nn \str_case:nnF { VnF }
+\cs_new_protected:Npn \__pdfannex_placeholder_page:
+  {
+    \int_gincr:N \g__pdfannex_placeholders_int
+    \clearpage
+    \noindent \__pdfannex_page_hook: \par
+    \vspace* { \fill }
+    \__pdfannex_set_source:
+    \__pdfannex_placeholder_text:VV \l__pdfannex_reason_tl \l__pdfannex_source_tl
+    \par
+    \vspace* { \fill }
+    \clearpage
+  }
+% The source for printing. pdfTeX could stop at a character it has no glyph for.
+\cs_new_protected:Npn \__pdfannex_set_source:
+  {
+    \tl_set:NV \l__pdfannex_source_tl \l__pdfannex_key_str
+    \sys_if_engine_pdftex:T
+      { \regex_replace_all:nnN { [\x{80}-\x{FF}]+ } { ? } \l__pdfannex_source_tl }
+    \tl_replace_all:Nnn \l__pdfannex_source_tl { / } { / \allowbreak }
+  }
+\cs_new_protected:Npn \__pdfannex_placeholder_text:nn #1#2
+  {
+    \pdfannexplaceholder
+      { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl } {#1} {#2}
+  }
+\cs_generate_variant:Nn \__pdfannex_placeholder_text:nn { VV }
+% #1 annex name, number and title, #2 reason, #3 source.
+\NewDocumentCommand \pdfannexplaceholder { m m m }
+  {
+    \begin { center }
+      { \Large \bfseries #1 \par }
+      \bigskip
+      This~page~is~a~placeholder.~#2 \par
+      \bigskip
+      { \small Source:~\texttt {#3} \par }
+    \end { center }
+  }
+\AddToHook { enddocument / info }
+  {
+    \int_compare:nNnT { \g__pdfannex_placeholders_int } > { 0 }
+      { \msg_warning:nnx { pdfannex } { placeholders } { \int_use:N \g__pdfannex_placeholders_int } }
+  }
+
 \AtBeginDocument
   {
     \file_if_exist:nT { .pdfannex/resolved.tex }
@@ -436,10 +551,18 @@
 \msg_new:nnn { pdfannex } { no-extension }
   { File~name~'#1'~needs~an~extension~such~as~.pdf. }
 \msg_new:nnnn { pdfannex } { unresolved-source }
-  { Source~'#1'~is~not~resolved. }
+  { Source~'#1'~is~not~resolved.~#2 }
   { Run~'pdfannex~prepare~\c_sys_jobname_str.tex'~and~then~LaTeX~again. }
 \msg_new:nnn { pdfannex } { unresolved-source-latexmk }
   { Source~'#1'~is~not~resolved;~the~latexmk~integration~will~prepare~it. }
+\msg_new:nnn { pdfannex } { placeholder }
+  { Placeholder~for~'#1'.~#2~To~fetch~it,~run~'pdfannex~prepare~\c_sys_jobname_str.tex'. }
+\msg_new:nnn { pdfannex } { placeholders }
+  {
+    \int_compare:nNnTF {#1} = { 1 }
+      { 1~annex~is~a~placeholder. }
+      { #1~annexes~are~placeholders. }
+  }
 \msg_new:nnnn { pdfannex } { unknown-layout }
   { Unknown~layout~'#1'. }
   { Known~layouts~are~fullpage,~footer-safe~and~framed. }

@@ -42,11 +42,15 @@ whose sources are locked still builds from `.pdfannex/`, provided LaTeX finds
 
 The integration creates `pdfannex.lock` on first use, records requests during
 the TeX pass, and runs `pdfannex prepare` after that pass. If preparation
-changes `.pdfannex/resolved.tex`, `latexmk` reruns TeX. A preparation failure
-fails the build. For this discovery pass, unresolved external annexes produce
-a warning and are omitted temporarily; the successful final run includes the
-resolved annexes. Without this project-local integration, unresolved external
-sources remain errors.
+changes `.pdfannex/resolved.tex`, `latexmk` reruns TeX. In the first pass, new
+external annexes produce a warning and a placeholder page.
+
+A remote PDF that cannot be fetched does not fail the build: its placeholder
+page stays and shows the reason. `latexmk` then reports success, so check the
+log for `placeholder`, or set `\pdfannexsetup{strict}` to make it an error.
+Each `latexmk` run tries once to fetch the missing PDFs. With `latexmk -pvc`,
+run `pdfannex prepare document.tex` to try again. Other preparation failures,
+such as a changed checksum or an invalid source, fail the build.
 
 The integration also supports a latexmk output directory, such as
 `$out_dir = 'build';`. It stages the generated request file from that directory
