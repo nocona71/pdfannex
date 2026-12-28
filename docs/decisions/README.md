@@ -13,7 +13,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0006 | [`pagecommand` plus first-page flag](0006-pagecommand-with-first-page-flag.md) | accepted (supersedes 0002) |
 | 0007 | [List of annexes built from `.aux`](0007-aux-based-list-of-annexes.md) | accepted |
 | 0008 | [Fit-to-sheet scaling may enlarge small pages](0008-fit-to-sheet-may-enlarge.md) | accepted |
-| 0009 | [`pagination=continue` via shipout counter](0009-pagination-continue-shipout-counter.md) | accepted |
+| 0009 | [`pagination=continue` via shipout counter](0009-pagination-continue-shipout-counter.md) | accepted; counter changed by 0069 |
 | 0010 | [Default branch is `main`](0010-default-branch-main.md) | accepted |
 | 0011 | [End-to-end test of the CTAN archive](0011-ctan-archive-e2e-test.md) | accepted |
 | 0012 | [Per-file n-up (`nup` key)](0012-nup-per-file.md) | accepted |
@@ -73,3 +73,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0066 | [References to any page of an annex](0066-page-references.md) | accepted |
 | 0067 | [Standard references to annex labels](0067-standard-references.md) | accepted |
 | 0068 | [Follow LaTeX conventions](0068-latex-conventions.md) | accepted (partly supersedes 0057) |
+| 0069 | [Use the kernel's page counter](0069-kernel-page-counter.md) | accepted |
