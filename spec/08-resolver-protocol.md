@@ -199,7 +199,7 @@ malformed-request
 resolver-internal-error
 ```
 
-A missing required resource MUST ultimately fail the document build.
+A missing required resource MUST produce a placeholder page and a warning, or fail the document build in strict mode. The placeholder MUST NOT show the resolver's error message, which can contain private data such as a server address.
 
 It MUST NOT silently remove an annex.
 
@@ -219,7 +219,7 @@ C → success
 
 The CLI may preserve successfully acquired immutable artifacts.
 
-However, transactional lock updates MUST NOT commit an incomplete new project state when required requests failed.
+`prepare` locks the sources it obtained and records the others as unavailable. `update` MUST NOT commit an incomplete new project state, and an error other than unavailability MUST leave the lock unchanged.
 
 ---
 

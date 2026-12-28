@@ -320,12 +320,12 @@ project-local `.latexmkrc` loads that file. When enabled, the integration MUST:
   a final TeX error;
 - run `pdfannex prepare` after TeX has written request state;
 - rerun TeX when the generated resolution map changes;
-- fail the `latexmk` build if initialization or preparation fails.
+- fail the `latexmk` build if initialization or preparation fails, except for
+  sources that are only unavailable (see Unresolved External Sources).
 
 The integration MUST NOT resolve sources during TeX execution, advance locked
 sources automatically, or modify a user's global `latexmk` configuration.
-Without the project-local opt-in, direct engine runs retain the unresolved
-source error. Updates remain explicit through `pdfannex update`.
+Updates remain explicit through `pdfannex update`.
 
 ---
 
@@ -362,14 +362,14 @@ Local PDF usage requires no special `latexmk` configuration.
 
 An external source may require one discovery/preparation pass before it can be physically included.
 
-A build containing an unresolved required external annex MUST NOT be considered successfully complete.
+A source that is not available MUST produce a placeholder page with the annex title and the reason, and a warning in the log. It MUST NOT silently remove an annex. In strict mode it MUST be an error.
 
-The implementation may temporarily omit physical pages during the discovery pass so request state can be written, but:
+During the discovery pass, placeholders stand in for sources that have not been requested yet, but:
 
 - preparation must occur;
 - LaTeX must rerun;
-- the converged build must include the annex;
-- preparation failure must fail the build.
+- the converged build must include the annex, or its placeholder;
+- a preparation failure other than an unavailable source must fail the build.
 
 Direct engine invocation without required external-source preparation should produce a clear diagnostic rather than silently yielding a complete-looking document with missing annexes.
 

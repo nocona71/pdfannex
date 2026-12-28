@@ -260,8 +260,9 @@ class Cli(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("pdfannex-resolver-nowhere", run.stderr)
 
-    def test_unresolved_uri_source_is_a_latex_error(self):
-        run = latex(self.d, "pdfannex://paperless/1")
+    def test_unlocked_file_uri_is_a_latex_error(self):
+        # Remote sources give a placeholder page instead: test_placeholders.py.
+        run = latex(self.d, "pdfannex://file/a.pdf")
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("is not resolved", run.stdout)
 

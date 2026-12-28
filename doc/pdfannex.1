@@ -40,6 +40,8 @@ is given. An existing latexmk configuration is not changed.
 .B prepare document.tex
 Resolve requested sources that are not already locked, then update the
 resolution map. Does not contact resolvers if all sources are already locked.
+If some PDFs are not available, lock the others and exit with status 3; LaTeX
+then shows a placeholder page for each missing PDF.
 .TP
 .B update document.tex
 Explicitly re-resolve all requested sources and advance the lock.

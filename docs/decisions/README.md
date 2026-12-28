@@ -32,7 +32,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0025 | [Use a temporary backup for Windows file replacement](0025-backup-for-windows-file-replacement.md) | accepted |
 | 0026 | [Report the package version from the CLI](0026-cli-uses-package-version.md) | accepted |
 | 0027 | [Document manual native TeX Live installation check](0027-manual-native-texlive-sanity-check.md) | accepted |
-| 0028 | [Opt-in `latexmk` source bootstrap](0028-opt-in-latexmk-bootstrap.md) | accepted |
+| 0028 | [Opt-in `latexmk` source bootstrap](0028-opt-in-latexmk-bootstrap.md) | accepted; failed fetches changed by 0062 |
 | 0029 | [Install TDS artifacts in a native user tree](0029-texmfhome-tds-installer.md) | partly superseded by 0032 |
 | 0030 | [Support `latexmk` output directories](0030-latexmk-output-directories.md) | accepted |
 | 0031 | [Smoke-test release TDS artifacts with first-build `latexmk`](0031-release-tds-latexmk-smoke-test.md) | adapter half moved to pdfannex-docstore; partly superseded by 0032 |
@@ -66,3 +66,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
 | 0061 | [Publish a release once it has its files](0061-publish-complete-releases.md) | accepted |
+| 0062 | [Placeholder pages for unavailable PDFs](0062-placeholder-pages.md) | accepted (partly supersedes 0028) |

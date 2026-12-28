@@ -10,6 +10,7 @@ for my $command (\$pdflatex, \$lualatex, \$xelatex) {
 
 sub pdfannex_latexmk_run {
     my (@args) = @_;
+    my $placeholders = 3;    # prepare: some PDFs are not available
     my $windows = $^O eq 'MSWin32';
     my $status = $windows ? -1 : system('pdfannex', @args);
     if ($status == -1) {
@@ -22,12 +23,14 @@ sub pdfannex_latexmk_run {
     }
     die "pdfannex latexmk integration: cannot run pdfannex: $!\n"
         if $status == -1;
+    return 1 if $args[0] eq 'prepare' && $status == $placeholders << 8;
     if ($status != 0) {
         my $reason = $status & 127
             ? "signal " . ($status & 127)
             : "status " . ($status >> 8);
         die "pdfannex latexmk integration: pdfannex @args failed ($reason)\n";
     }
+    return 0;
 }
 
 # On Windows, latexmk gives the full path of the project directory as $out_dir.
@@ -45,6 +48,27 @@ sub pdfannex_latexmk_read {
         or die "pdfannex latexmk integration: cannot read $path: $!\n";
     local $/;
     return <$file>;
+}
+
+# Every latexmk run tries again to fetch the PDFs that were not available.
+# Forgetting them changes a file the document reads, so LaTeX runs.
+{
+    my $map_file = '.pdfannex/resolved.tex';
+    my $map = -l '.pdfannex' || -l $map_file ? undef : pdfannex_latexmk_read($map_file);
+    if (defined $map && $map =~ s/^\\PdfAnnexProvideMissingArtifact.*\n//mg) {
+        open my $file, '>', $map_file
+            or die "pdfannex latexmk integration: cannot write $map_file: $!\n";
+        print $file $map;
+        close $file;
+    }
+}
+my $pdfannex_latexmk_tried = '';
+
+# On Windows, latexmk does not notice by itself that the document reads the map.
+sub pdfannex_latexmk_watch_map {
+    our $rule;
+    my $map_file = '.pdfannex/resolved.tex';
+    rdb_ensure_file($rule, $map_file) if -f $map_file;
 }
 
 push @{$hooks{before_xlatex}}, sub {
@@ -69,11 +93,20 @@ push @{$hooks{after_xlatex_analysis}}, sub {
     }
     return unless -f $requests_file;
 
+    # One attempt per run and set of sources: a server that does not respond
+    # would otherwise delay every LaTeX pass.
+    my $requests = pdfannex_latexmk_read($requests_file);
+    if ($requests eq $pdfannex_latexmk_tried) {
+        pdfannex_latexmk_watch_map();
+        return;
+    }
     my $before = pdfannex_latexmk_read('.pdfannex/resolved.tex');
-    pdfannex_latexmk_run('prepare', "$jobname.tex");
+    my $incomplete = pdfannex_latexmk_run('prepare', "$jobname.tex");
+    $pdfannex_latexmk_tried = $incomplete ? $requests : '';
     my $after = pdfannex_latexmk_read('.pdfannex/resolved.tex');
     die "pdfannex latexmk integration: pdfannex prepare did not create the resolution map\n"
         unless defined $after;
     $$Pout_of_date = 'pdfannex resolution map changed'
         if !defined $before || $before ne $after;
+    pdfannex_latexmk_watch_map();
 };
