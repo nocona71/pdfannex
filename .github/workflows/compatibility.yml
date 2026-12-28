@@ -36,7 +36,7 @@ jobs:
           - group: filenames
             tests: test_filenames
           - group: documents
-            tests: test_classes test_dod test_geometry test_list_heading test_nup test_pageref test_pages test_pagination test_ref test_toc
+            tests: test_classes test_conventions test_dod test_geometry test_list_heading test_nup test_pageref test_pages test_pagination test_ref test_toc
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -57,21 +57,28 @@ jobs:
         with:
           packages: &packages >-
             scheme-basic
+            babel-german
             bookmark
             booktabs
             changepage
+            cleveref
             eso-pic
             etoolbox
+            filehook
+            fontspec
             geometry
             ifmtarg
             koma-script
             latexmk
+            makecmds
             memoir
             pdflscape
             pdfpages
+            polyglossia
             xcolor
-            xpatch
             xetex
+            xkeyval
+            xpatch
 
       - name: Install Poppler
         run: |

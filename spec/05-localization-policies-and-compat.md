@@ -18,6 +18,11 @@ Allow:
 }
 ```
 
+The defaults come from `\annexname` and `\listannexname`. They follow
+`\languagename` in German, French, Dutch, Italian, Spanish and Portuguese, and
+are English otherwise (decision 0068). The words are listed in
+`tex/pdfannex-words.def`; `\pdfannexwords` sets them in a document.
+
 Do not require Babel or Polyglossia.
 
 ---

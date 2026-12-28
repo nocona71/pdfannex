@@ -1,5 +1,26 @@
 # Contributing to pdfannex
 
+## Add a language
+
+pdfannex prints the words "Annex" and "Annexes" in the language of the document.
+Each language is one line in [`tex/pdfannex-words.def`](tex/pdfannex-words.def),
+for example:
+
+```latex
+\pdfannexwords{italian}{Allegato}{Allegati}
+```
+
+The three parts are the name of the language in `babel`, the word for one annex
+and the word for several. You need no TeX installation:
+
+1. Open the file on GitHub and click the pencil ("Edit this file").
+2. Copy a line, change the three parts, and keep the lines in alphabetical order.
+3. Click "Commit changes" and follow the steps to open a pull request. The tests
+   check the line.
+
+You can also [open an issue](https://github.com/nocona71/pdfannex/issues/new/choose)
+with the three parts. Corrections of existing words are welcome too.
+
 ## Setup
 
 Open the repository in the devcontainer (see below). Without the devcontainer you need TeX Live, Python 3, Poppler and `shellcheck`.

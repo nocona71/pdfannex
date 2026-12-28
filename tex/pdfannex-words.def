@@ -1,0 +1,23 @@
+\ProvidesFile{pdfannex-words.def}[Words that pdfannex prints, by language]
+% Copyright 2026 nocona71
+% This work may be distributed and/or modified under the conditions of the
+% LaTeX Project Public License, version 1.3c or any later version.
+% The complete license text is included in LICENSE.
+%
+% To add a language, copy a line and change the three parts in braces:
+%
+%   {names of the language}   as in \usepackage[...]{babel}, with commas between
+%   {word for one annex}      printed before the number, as in "Annex 1"
+%   {word for several}        printed above the list of annexes
+%
+% Accents and other letters can be typed as they are. Keep the lines in the
+% order of the first name. Languages that are not listed use the English words.
+
+\pdfannexwords{dutch}{Bijlage}{Bijlagen}
+\pdfannexwords{french, francais, acadian, canadien}{Annexe}{Annexes}
+\pdfannexwords{german, ngerman, austrian, naustrian, swissgerman, nswissgerman}{Anlage}{Anlagen}
+\pdfannexwords{italian}{Allegato}{Allegati}
+\pdfannexwords{portuguese, portuges, brazilian, brazil}{Anexo}{Anexos}
+\pdfannexwords{spanish}{Anexo}{Anexos}
+
+\endinput
