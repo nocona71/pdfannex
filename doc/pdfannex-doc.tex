@@ -118,6 +118,33 @@ Some names cannot be included, and the package says so:
 TeX reads consecutive spaces and tabs as a single space and \texttt{\^{}\^{}41}
 as \texttt{A}, so such a file is reported as not found. Rename it.
 
+\section{Packages that \texttt{pdfannex} loads}
+
+\texttt{pdfannex} loads \texttt{pdfpages}, \texttt{hyperref} and
+\texttt{bookmark}. They must be installed, but a document does not have to load
+them. To give one of them options, load it before \texttt{pdfannex}:
+\begin{verbatim}
+\usepackage[colorlinks]{hyperref}
+\usepackage{pdfannex}
+\end{verbatim}
+In the other order, \LaTeX{} stops with the error ``Option clash''. After
+\texttt{pdfannex}, use the setup command of the package instead:
+\begin{verbatim}
+\usepackage{pdfannex}
+\hypersetup{colorlinks}
+\bookmarksetup{numbered}
+\end{verbatim}
+
+All other packages are optional. \texttt{babel} and \texttt{polyglossia} change
+the words ``Annex'' and ``Annexes'', and \texttt{titletoc} can style the list of
+annexes. \texttt{cleveref} does not know the option \texttt{label}. Use
+\verb|\label| after \verb|\includeannex| and give it the words for annexes:
+\begin{verbatim}
+\crefname{annex}{annex}{annexes}
+\end{verbatim}
+This does not work for a \verb|\label| at the very end of the document; use
+\verb|\annexref| or \verb|\ref| there.
+
 \section{Complete example}
 
 The following standalone source demonstrates the supported options together.

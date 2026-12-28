@@ -176,6 +176,18 @@ class Conventions(unittest.TestCase):
                 sheets, _ = self.compile(r"\tableofcontents" + ANNEX, preamble)
                 self.assertIn("ExhibitA,1:Lease", sheets[0])
 
+    def test_options_of_loaded_packages(self):
+        """The orders described in the manual."""
+        for name, preamble in (
+                ("before", r"\usepackage[colorlinks]{hyperref}" + PACKAGE),
+                ("setup", PACKAGE + r"\hypersetup{colorlinks}\bookmarksetup{numbered}")):
+            with self.subTest(name=name):
+                _, logs = self.compile(ANNEX, preamble, runs=1)
+                self.assertIn("Link coloring ON", logs[0])
+        _, logs = self.compile(ANNEX, PACKAGE + r"\usepackage[colorlinks]{hyperref}", runs=1,
+                               fails=True)
+        self.assertIn("Option clash for package hyperref", logs[0])
+
     def test_unknown_package_option(self):
         _, logs = self.compile("X", r"\usepackage[colour]{pdfannex}", runs=1, fails=True)
         self.assertIn("Unknown option 'colour' for package pdfannex", logs[0])
