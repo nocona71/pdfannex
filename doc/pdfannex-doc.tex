@@ -414,8 +414,11 @@ It reports states such as up-to-date, update-available, unknown or error and
 does not change the lock.
 
 \item[\texttt{pdfannex update document.tex}]
-Explicitly re-resolves all requested sources and replaces the lock only after
-the complete update succeeds. Use this to advance mutable sources intentionally.
+Explicitly re-resolves all requested sources and advances the lock. Use this to
+accept changed sources intentionally. If a remote PDF is not available, for
+example because it was deleted or the server is down, \texttt{update} keeps the
+locked PDF, says so, updates the others and exits with status 3. Any other
+error, such as an invalid PDF, leaves the lock unchanged.
 
 \item[\texttt{pdfannex verify document.tex}]
 Checks the lock schema, artifact files and hashes, PDF plausibility, and

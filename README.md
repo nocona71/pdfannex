@@ -142,7 +142,8 @@ pdflatex document.tex          # builds from the locked copies
 Keep `pdfannex.lock`, `.latexmkrc` and `.pdfannex/` with your project. Afterwards,
 `pdfannex status document.tex` reports changed sources,
 `pdfannex update document.tex` accepts them and
-`pdfannex verify document.tex` checks the stored copies.
+`pdfannex verify document.tex` checks the stored copies. If a source is no longer
+available, `update` keeps its locked PDF and updates the others.
 
 The [latexmk integration guide](docs/latexmk-integration.md) has the details.
 

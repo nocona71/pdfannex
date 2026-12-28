@@ -141,6 +141,10 @@ regenerate resolution map
 
 Old immutable artifacts remain preserved.
 
+A source that is not available keeps its lock entry, so the replacement lock is
+complete. If its PDF is stored, it stays in use. The command names each such
+source and exits with status 3.
+
 ---
 
 # Transactional Updates
@@ -162,7 +166,8 @@ atomic rename
 regenerate generated state
 ```
 
-Failure before final replacement leaves the old lock intact.
+Failure before final replacement leaves the old lock intact. An unavailable
+source is not such a failure.
 
 ---
 

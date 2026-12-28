@@ -20,7 +20,8 @@ See \annexref{one}, page \annexpageref{one}, and \annexref{two}, page \annexpage
 \includeannex[label=two]{pdfannex://mock/2}{Letter}
 \end{document}
 """
-# Answers each request with the error named in ERROR-<number>, or with a PDF.
+# Answers each request with the error named in ERROR-<number>, or with a PDF:
+# the file named in PDF-<number>, or else "pdf".
 RESOLVER = r"""
 local dir = os.getenv("MOCK_DIR")
 local function read(name)
@@ -43,7 +44,7 @@ for n in request:gmatch("pdfannex://mock/(%d+)") do
       out[#out + 1] = id .. '"error":{"code":"' .. code .. '","message":"SERVER failed"}}'
     else
       out[#out + 1] = id .. '"resolved":"pdfannex://mock/' .. n .. '","artifact":{"path":"'
-        .. dir .. '/pdf"}}'
+        .. dir .. '/' .. (read("PDF-" .. n) or "pdf") .. '"}}'
     end
   end
 end
@@ -206,13 +207,73 @@ class Placeholders(Project):
         self.latex()
         self.assertIn("1 annex is a placeholder", self.log())
 
-    def test_failed_update_changes_nothing(self):
+    def offer_new_version(self, number):
+        shutil.copy(ROOT / "testfiles/support/a3.pdf", self.mock / "new")
+        (self.mock / f"PDF-{number}").write_text("new")
+
+    def test_update_keeps_a_lost_pdf_and_advances_the_others(self):
+        one, two = "pdfannex://mock/1", "pdfannex://mock/2"
+        self.latex(runs=1)
+        self.prepare()
+        before = self.lock()
+        self.offer_new_version(2)
+        for code in ("resource-not-found", "temporarily-unavailable", "permission-denied"):
+            with self.subTest(code):
+                self.break_(1, code)
+                run = self.prepare("update")
+                self.assertEqual(run.returncode, 3, run.stderr)
+                self.assertIn(f"{one}: {code}", run.stderr)
+                self.assertIn(f"{one}: not updated, the locked PDF is kept", run.stderr)
+                self.assertNotIn("placeholder", run.stderr)
+                self.assertEqual(self.lock()[one], before[one])
+                self.assertNotEqual(self.lock()[two]["sha256"], before[two]["sha256"])
+        self.assertEqual(self.prepare("verify").returncode, 0)
+        self.latex()
+        self.assertNotIn("placeholder", self.text())
+
+    def test_update_without_any_server_changes_nothing(self):
+        self.latex(runs=1)
+        self.prepare()
+        files = [self.project / "pdfannex.lock", self.project / ".pdfannex/resolved.tex"]
+        before = [f.read_bytes() for f in files]
+        (self.mock / "pdfannex-resolver-mock").unlink()
+        run = self.prepare("update")
+        self.assertEqual(run.returncode, 3)
+        self.assertEqual(run.stderr.count("the locked PDF is kept"), 2)
+        self.assertEqual([f.read_bytes() for f in files], before)
+
+    def test_update_with_a_lost_copy_keeps_the_lock_entry(self):
+        self.latex(runs=1)
+        self.prepare()
+        before = self.lock()
+        shutil.rmtree(self.project / ".pdfannex")
+        self.break_(1, "resource-not-found")
+        run = self.prepare("update")
+        self.assertEqual(run.returncode, 3)
+        self.assertNotIn("is kept", run.stderr)
+        self.assertIn("1 PDF(s) not available", run.stderr)
+        self.assertEqual(self.lock(), before)
+        self.latex()
+        self.assertIn("1 annex is a placeholder", self.log())
+
+    def test_update_with_a_source_that_was_never_locked(self):
+        self.latex(runs=1)
+        self.break_(1, "resource-not-found")
+        run = self.prepare("update")
+        self.assertEqual(run.returncode, 3)
+        self.assertIn("1 PDF(s) not available", run.stderr)
+        self.assertEqual(list(self.lock()), ["pdfannex://mock/2"])
+
+    def test_update_with_an_error_changes_nothing(self):
         self.latex(runs=1)
         self.prepare()
         before = self.lock(), self.map()
-        self.break_(1, "temporarily-unavailable")
-        self.assertEqual(self.prepare("update").returncode, 1)
-        self.assertEqual((self.lock(), self.map()), before)
+        self.offer_new_version(2)
+        for code in ("invalid-artifact", "invalid-source"):
+            with self.subTest(code):
+                self.break_(1, code)
+                self.assertEqual(self.prepare("update").returncode, 1)
+                self.assertEqual((self.lock(), self.map()), before)
 
     def test_invalid_source_is_still_an_error(self):
         self.latex(runs=1)
