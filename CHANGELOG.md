@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.16.0...pdfannex-v0.16.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* let update keep unavailable PDFs and advance the others ([#119](https://github.com/nocona71/pdfannex/issues/119)) ([a6f9cb3](https://github.com/nocona71/pdfannex/commit/a6f9cb37c3d83175ae0251ba8d80ff9906c9afe2))
+
 ## [0.16.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.15.1...pdfannex-v0.16.0) (2026-12-28)
 
 
