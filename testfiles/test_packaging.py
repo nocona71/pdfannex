@@ -47,6 +47,12 @@ class Packaging(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), f"pdfannex {match.group(1)}")
 
+    def test_release_please_writes_the_date(self):
+        config = json.loads((ROOT / ".release-please-config.json").read_text())
+        self.assertEqual(config["packages"]["."]["date-format"], "%Y/%m/%d")
+        style = (ROOT / "tex/pdfannex.sty").read_text(encoding="utf-8")
+        self.assertRegex(style, r"\\ProvidesPackage\{pdfannex\}.*x-release-please-version-date\n")
+
     def test_release_is_published_after_its_files_are_attached(self):
         config = json.loads((ROOT / ".release-please-config.json").read_text())
         self.assertTrue(config["draft"])
