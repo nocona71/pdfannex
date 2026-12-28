@@ -35,7 +35,7 @@ if [[ "$part" != filenames ]]; then
   tests=(
     cli placeholders packaging pagination list_heading dod locked:dod geometry
     locked:list_heading locked:pagination classes locked:geometry nup locked:nup
-    toc pages tds_installer devcontainer ctan_release_selection ctan_submission_preview
+    toc pageref pages tds_installer devcontainer ctan_release_selection ctan_submission_preview
   )
   # shellcheck disable=SC2016
   printf '%s\n' "${tests[@]}" |

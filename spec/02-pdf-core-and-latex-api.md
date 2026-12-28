@@ -141,7 +141,9 @@ The package MUST provide:
 
 `\annexref` prints the annex name and number. `\annexpageref` prints the linked
 first-page number. `\annexlink` links arbitrary `<text>` to the annex target
-without adding the annex number or page number.
+without adding the annex number or page number. The optional argument of
+`\annexpageref` and `\annexlink`, a number or `last`, selects another page of the
+annex (decision 0066).
 
 ---
 

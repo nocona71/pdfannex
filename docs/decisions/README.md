@@ -70,3 +70,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0063 | [Run the checks in parallel](0063-parallel-checks.md) | accepted |
 | 0064 | [Release Please writes the release date](0064-release-date.md) | accepted |
 | 0065 | [Annexes in the table of contents](0065-toc-entry.md) | accepted |
+| 0066 | [References to any page of an annex](0066-page-references.md) | accepted |

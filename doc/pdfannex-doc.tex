@@ -176,6 +176,13 @@ intentionally omitted from the list and PDF bookmarks.
 \includeannex[toc=none]{notes.pdf}{Notes}
 \end{verbatim}
 
+\paragraph{Refer to a page range or a single page}
+\begin{verbatim}
+See pages \annexpageref{lease}--\annexpageref[last]{lease}.
+The \annexlink[3]{lease}{signature} is on
+page \annexpageref[3]{lease}.
+\end{verbatim}
+
 \paragraph{Control document-wide defaults and references}
 \begin{verbatim}
 \pdfannexsetup{heading=Included documents, layout=footer-safe}
@@ -248,13 +255,22 @@ Produces a linked annex name and number, such as ``Annex 2''. The label is
 the value of the \texttt{label} option.
 
 \item[\texttt{\textbackslash annexpageref\{label\}}]
-Produces a linked first-page number for the labeled annex. With
-\texttt{nup}, this is the first output sheet rather than the first source
-page.
+Produces a linked first-page number for the labeled annex. An optional argument
+selects another page of the annex: \texttt{[3]} is the third page and
+\texttt{[last]} the last one. Pages are counted as
+they appear in the document. With \texttt{pages=\{2,5\}}, page~5 of the PDF is
+\texttt{[2]}; with \texttt{nup}, each output sheet counts as one page.
+A page that does not exist is shown as \texttt{??}. A placeholder page stands
+for all pages of its annex. Inside another optional argument, add braces, as with
+any \LaTeX{} command:
+\begin{verbatim}
+\section[{Pages to \annexpageref[last]{lease}}]{Lease}
+\end{verbatim}
 
 \item[\texttt{\textbackslash annexlink\{label\}\{text\}}]
 Links arbitrary text to the first page of the labeled annex. Unlike
-\verb|\annexref|, it does not add or print the annex name or number.
+\verb|\annexref|, it does not add or print the annex name or number. The same
+optional argument links to another page: \verb|\annexlink[3]{label}{text}|.
 
 \item[\texttt{\textbackslash PdfAnnexProvideResolvedArtifact}]
 Syntax: \texttt{\{source\}\{path\}}. Records that a source has been resolved to
