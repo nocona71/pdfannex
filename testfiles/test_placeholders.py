@@ -97,7 +97,7 @@ class Project(unittest.TestCase):
                   self.project, check=False, env=self.env)
 
     def text(self):
-        out = sh(["pdftotext", "-layout", "host.pdf", "-"], self.project).stdout
+        out = sh(["pdftotext", "-layout", "-enc", "ASCII7", "host.pdf", "-"], self.project).stdout
         return " ".join(out.split())
 
     def log(self):

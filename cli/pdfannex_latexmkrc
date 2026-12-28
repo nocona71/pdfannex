@@ -64,6 +64,13 @@ sub pdfannex_latexmk_read {
 }
 my $pdfannex_latexmk_tried = '';
 
+# On Windows, latexmk does not notice by itself that the document reads the map.
+sub pdfannex_latexmk_watch_map {
+    our $rule;
+    my $map_file = '.pdfannex/resolved.tex';
+    rdb_ensure_file($rule, $map_file) if -f $map_file;
+}
+
 push @{$hooks{before_xlatex}}, sub {
     pdfannex_latexmk_run('init', '--no-latexmk') unless -f 'pdfannex.lock';
 };
@@ -89,7 +96,10 @@ push @{$hooks{after_xlatex_analysis}}, sub {
     # One attempt per run and set of sources: a server that does not respond
     # would otherwise delay every LaTeX pass.
     my $requests = pdfannex_latexmk_read($requests_file);
-    return if $requests eq $pdfannex_latexmk_tried;
+    if ($requests eq $pdfannex_latexmk_tried) {
+        pdfannex_latexmk_watch_map();
+        return;
+    }
     my $before = pdfannex_latexmk_read('.pdfannex/resolved.tex');
     my $incomplete = pdfannex_latexmk_run('prepare', "$jobname.tex");
     $pdfannex_latexmk_tried = $incomplete ? $requests : '';
@@ -98,4 +108,5 @@ push @{$hooks{after_xlatex_analysis}}, sub {
         unless defined $after;
     $$Pout_of_date = 'pdfannex resolution map changed'
         if !defined $before || $before ne $after;
+    pdfannex_latexmk_watch_map();
 };
