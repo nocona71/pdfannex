@@ -255,6 +255,17 @@ into \texttt{.pdfannex/resolved.tex}, which the package inputs at the beginning
 of the document. It is part of the interface between the CLI and the package,
 and is documented so that a resolver or build tool may generate the same file.
 
+\item[\texttt{\textbackslash PdfAnnexProvideMissingArtifact}]
+Syntax: \texttt{\{source\}\{code\}}. Written to the same file for a source that
+could not be fetched; \emph{code} is the resolver's error code.
+
+\item[\texttt{\textbackslash pdfannexplaceholder}]
+Syntax: \texttt{\{annex\}\{reason\}\{source\}}. Prints the content of a
+placeholder page. Redefine it to change the page, for example:
+\begin{verbatim}
+\renewcommand\pdfannexplaceholder[3]{#1 is missing.}
+\end{verbatim}
+
 \item[\texttt{\textbackslash theannex}]
 The expandable number format of the current annex counter. It can be
 redefined with \verb|\renewcommand{\theannex}{...}|, for example
@@ -297,7 +308,8 @@ With \texttt{-{}-no-latexmk}, only the lock is created.
 \item[\texttt{pdfannex prepare document.tex}]
 Processes currently recorded source requests. New resolver-backed sources are
 resolved and locked; already valid locked sources are reused without
-resolver calls. It regenerates \texttt{.pdfannex/resolved.tex}.
+resolver calls. It regenerates \texttt{.pdfannex/resolved.tex}. If some PDFs
+are not available, it locks the others and exits with status 3.
 
 \item[\texttt{pdfannex status document.tex}]
 Asks resolvers, when supported, whether locked mutable sources differ upstream.
@@ -316,10 +328,16 @@ generated resolution state locally. It does not contact resolvers or networks.
 For the explicit CLI workflow, run \texttt{init} once in the project
 directory. This creates \texttt{pdfannex.lock}, which opts in to recording
 requests. Build once before \texttt{prepare} so the package can record each
-annex source. Without the optional \texttt{latexmk} integration, do not use
-\texttt{-halt-on-error} for that first build when the document contains
-\texttt{pdfannex://} sources: their unresolved-source errors would stop the
-run before later requests are recorded.
+annex source. Remote PDFs that are not fetched yet appear as placeholder pages.
+
+\paragraph{Unavailable PDFs}
+If a remote PDF cannot be fetched, the document still builds. A placeholder
+page shows the annex number and title, the reason and the source, and the log
+has a warning. References and the list of annexes keep working. A placeholder
+has one page, so later page numbers can change once the PDF is available. The
+next run of \texttt{latexmk} or \texttt{pdfannex prepare} tries again; PDFs that
+are already locked need no server. For a final version, make a missing PDF an
+error with \verb|\pdfannexsetup{strict}|.
 
 The project-local \texttt{latexmk} integration automates this bootstrap.
 \texttt{pdfannex init} creates this \texttt{.latexmkrc}; if the project already
@@ -335,7 +353,8 @@ require $pdfannex_rc if $pdfannex_rc && -f $pdfannex_rc;
 
 With it enabled, use \texttt{latexmk document.tex}. The helper initializes
 request recording, prepares new sources after the discovery pass, and lets
-\texttt{latexmk} rerun LaTeX. Preparation failures fail the build; updates to
+\texttt{latexmk} rerun LaTeX. Preparation failures other than an unavailable
+PDF fail the build; updates to
 already-locked sources remain explicit.
 
 \texttt{prepare} resolves and locks new sources; \texttt{update} explicitly
@@ -389,6 +408,8 @@ supported in this version. Pages in the same PDF are fitted independently.
   counter. Any value other than these two is an error. \texttt{continue} first ends the current page and continues the page
   counter from the physical pages already output; use it with classes that reset
   the page counter, such as \texttt{scrlttr2} with several letters.
+\item[\texttt{strict}] Boolean; stop with an error if a remote PDF is not
+available, instead of showing a placeholder page (default false).
 \item[\texttt{bookmark}, \texttt{list}] Boolean; add a bookmark or list entry (default true).
 \item[\texttt{annex-name}, \texttt{heading}] Words used in bookmarks and
   list entries (\texttt{Annex}) and the list heading (\texttt{Annexes}).
