@@ -27,7 +27,6 @@ RUN apt-get update \
         make \
         poppler-utils \
         python3 \
-        ruby \
         shellcheck \
         texlive-binaries \
         texlive-extra-utils \
@@ -50,3 +49,10 @@ RUN set -eux; \
     printf '%s  %s\n' "$checksum" "$archive" | sha256sum -c -; \
     tar -xzf "$archive" -C /usr/local/bin actionlint; \
     rm -f "$archive"
+
+# Everything above is identical in all pdfannex repositories, so that Docker
+# reuses its layers. Add what only this repository needs below.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ruby \
+    && rm -rf /var/lib/apt/lists/*
