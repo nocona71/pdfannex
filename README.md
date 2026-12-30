@@ -17,7 +17,7 @@ Lock your annexes once, and later builds use exactly the same annex PDFs, withou
 access to their original sources. This covers the annex inputs, not a
 bit-identical output document.
 
-![Three-panel comic showing PDFs from local files, the web, a document store, and other sources being resolved by pdfannex into locked PDFs, so the same annexes appear every time.](docs/images/annexo-pdf-sources.png)
+![Three-panel comic. PDFs are scattered across local files, the web, a document store and other sources. An octopus collects copies of them in a treasure chest labelled pdfannex; resolvers connect the web, the document store and the other sources. The finished document lists the same annexes every time, next to the locked chest.](docs/images/annexo-pdf-sources.png)
 
 > **pdfannex — All your annexes. Under control.**
 

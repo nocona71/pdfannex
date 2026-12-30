@@ -62,7 +62,7 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0055 | [Check prerequisites before each make target](0055-check-prerequisites-first.md) | accepted |
 | 0056 | [The CLI treats the project directory as untrusted](0056-treat-project-directory-as-untrusted.md) | accepted |
 | 0057 | [Include a file name or refuse it by name](0057-file-name-support.md) | accepted; names without extension changed by 0068 |
-| 0058 | [Explain pdfannex with a README comic](0058-readme-comic.md) | accepted |
+| 0058 | [Explain pdfannex with a README comic](0058-readme-comic.md) | partly superseded by 0072 |
 | 0059 | [Resolvers shell out for HTTPS](0059-resolvers-shell-out-for-https.md) | accepted |
 | 0060 | [`pdfannex init` sets up `latexmk`](0060-init-writes-latexmkrc.md) | accepted |
 | 0061 | [Publish a release once it has its files](0061-publish-complete-releases.md) | accepted |
@@ -76,3 +76,4 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0069 | [Use the kernel's page counter](0069-kernel-page-counter.md) | accepted |
 | 0070 | [Standard contents lists](0070-standard-contents-lists.md) | accepted |
 | 0071 | [`update` keeps unavailable PDFs](0071-update-keeps-unavailable-pdfs.md) | accepted (partly supersedes 0062) |
+| 0072 | [Show the store as a treasure chest in the README comic](0072-treasure-chest-comic.md) | accepted (partly supersedes 0058) |
