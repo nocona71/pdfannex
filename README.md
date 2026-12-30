@@ -21,6 +21,8 @@ bit-identical output document.
 
 > **pdfannex — All your annexes. Under control.**
 
+Comic: © 2026 Toni Incog, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Install
 
 pdfannex is currently not on CTAN, so `tlmgr install pdfannex` does not work. It
