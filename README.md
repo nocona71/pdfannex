@@ -149,6 +149,10 @@ available, `update` keeps its locked PDF and updates the others.
 
 The [latexmk integration guide](docs/latexmk-integration.md) has the details.
 
+Overleaf does not accept the hidden folder `.pdfannex/`. `pdfannex export` copies
+the locked PDFs to the folder `annexes/` and lists the package files to upload with
+the project. The document does not change.
+
 Sources other than plain files need a resolver, a TeXLua script named
 `pdfannex-resolver-SCHEME` on `PATH` or in the TeX scripts tree.
 [`pdfannex-docstore`](https://github.com/nocona71/pdfannex-docstore) is a

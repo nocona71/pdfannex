@@ -35,7 +35,7 @@ jobs:
         group: [cli, filenames, documents]
         include:
           - group: cli
-            tests: test_cli test_placeholders
+            tests: test_cli test_placeholders test_export
           - group: filenames
             tests: test_filenames
           - group: documents
