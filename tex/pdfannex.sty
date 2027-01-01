@@ -36,6 +36,7 @@
 \tl_new:N \l__pdfannex_pagination_tl
 \tl_new:N \l__pdfannex_toc_tl
 \tl_new:N \l__pdfannex_level_tl
+\tl_new:N \l__pdfannex_titlepage_tl
 \bool_new:N \l__pdfannex_bookmark_bool
 \bool_new:N \l__pdfannex_list_bool
 \bool_new:N \l__pdfannex_frame_bool
@@ -84,6 +85,8 @@
     footer-space .dim_set:N = \l__pdfannex_footer_dim ,
     toc        .tl_set:N = \l__pdfannex_toc_tl ,
     toc        .default:n = auto ,
+    title      .tl_set:N = \l__pdfannex_titlepage_tl ,
+    title      .value_required:n = true ,
     bookmark   .bool_set:N = \l__pdfannex_bookmark_bool ,
     list       .bool_set:N = \l__pdfannex_list_bool ,
     frame      .bool_set:N = \l__pdfannex_frame_bool ,
@@ -99,7 +102,7 @@
 
 % An unrecognised KEY is already refused by l3keys. An unrecognised VALUE for a
 % key that takes a fixed set was not: it fell through to the default and
-% produced output that looked deliberate. Check the three such keys where the
+% produced output that looked deliberate. Check the four such keys where the
 % options are known, at the point of use, so that \pdfannexsetup may still be
 % given a value this release does not know in a document that never uses it.
 \cs_new_protected:Npn \__pdfannex_check_values:
@@ -110,6 +113,12 @@
     \str_case:VnF \l__pdfannex_pagination_tl
       { { inherit } { } { continue } { } }
       { \msg_error:nnV { pdfannex } { unknown-pagination } \l__pdfannex_pagination_tl }
+    \str_case:VnF \l__pdfannex_titlepage_tl
+      { { none } { } { page } { } }
+      {
+        \msg_error:nnV { pdfannex } { unknown-title } \l__pdfannex_titlepage_tl
+        \tl_set:Nn \l__pdfannex_titlepage_tl { none }
+      }
     \__pdfannex_check_toc:
   }
 % Sets the level of the contents entry and of the bookmark. A class with a
@@ -160,7 +169,7 @@
     \tl_set:Nn \l__pdfannex_toc_tl { none }
   }
 
-\pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit , toc = none }
+\pdfannexsetup { layout = fullpage, page-style = plain, pagination = inherit , toc = none , title = none }
 
 % Package options are the keys of \pdfannexsetup. The options of the class are
 % hidden meanwhile: KOMA-Script, for example, has an option toc with other values.
@@ -203,11 +212,13 @@
       \bool_if:NT \l__pdfannex_found_bool
         {
           \bool_gset_true:N \g__pdfannex_first_bool
+          \__pdfannex_title_page:
           \exp_args:NV \__pdfannex_include:n \l__pdfannex_file_tl
         }
       \bool_if:NT \l__pdfannex_placeholder_bool
         {
           \bool_gset_true:N \g__pdfannex_first_bool
+          \__pdfannex_title_page:
           \__pdfannex_placeholder_page:
         }
     \group_end:
@@ -603,6 +614,62 @@
       { }
   }
 
+% title=page: a page with the heading of the annex, which takes the place of the
+% first page of the PDF as the target of references, entries and the bookmark.
+\cs_new_protected:Npn \__pdfannex_title_page:
+  {
+    \str_if_eq:VnT \l__pdfannex_titlepage_tl { page }
+      {
+        \clearpage
+        \bool_gset_false:N \g__pdfannex_first_bool
+        \int_gzero:N \g__pdfannex_sheet_int
+        % No height, so that the heading stays at the top of the page.
+        \vbox_to_zero:n { \noindent \__pdfannex_first_page: \par \tex_vss:D }
+        \group_begin:
+          \__pdfannex_title_setup:
+          \pdfannextitle
+            { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
+          % Ends a run-in heading, and what LaTeX keeps for the text after a heading.
+          \leavevmode \par
+        \group_end:
+        % The heading set this globally; a \label after the annex refers to the annex.
+        \tl_gset:Nx \@currentHref { pdfannex.\theannex }
+        \thispagestyle { \l__pdfannex_pagestyle_tl }
+        \clearpage
+      }
+  }
+% \chapter* and \part* would start another page, in two-sided documents on the right.
+\cs_new_protected:Npn \__pdfannex_title_setup:
+  {
+    \cs_set_eq:NN \newpage \scan_stop:
+    \cs_set_eq:NN \clearpage \scan_stop:
+    \cs_set_eq:NN \cleardoublepage \scan_stop:
+    \legacy_if_set_false:n { @openright }
+    \legacy_if_set_false:n { @twoside }
+    \legacy_if_set_false:n { @twocolumn }
+    \cs_set_eq:NN \markboth \use_none:nn
+    \cs_set_eq:NN \markright \use_none:n
+  }
+% Prints the heading. Redefine it to change the look of annexes only.
+\NewDocumentCommand \pdfannextitle { m }
+  {
+    \str_if_eq:VnTF \l__pdfannex_toc_tl { none }
+      {
+        \cs_if_exist:NTF \chapter
+          { \chapter* {#1} }
+          {
+            \cs_if_exist:NTF \section
+              { \section* {#1} }
+              { \noindent { \Large \bfseries #1 \par } }
+          }
+      }
+      {
+        \cs_if_exist:cTF { \l__pdfannex_toc_tl }
+          { \use:c { \l__pdfannex_toc_tl } * {#1} }
+          { \noindent { \Large \bfseries #1 \par } }
+      }
+  }
+
 % pdfpages has no first-page-only pagecommand (only picturecommand*, which runs
 % at shipout), so run first-page work once per annex via a global flag.
 \cs_new_protected:Npn \__pdfannex_page_hook:
@@ -899,6 +966,9 @@
 \msg_new:nnnn { pdfannex } { unknown-pagination }
   { Unknown~pagination~'#1'. }
   { Known~values~are~inherit~and~continue. }
+\msg_new:nnnn { pdfannex } { unknown-title }
+  { Unknown~title~'#1'. }
+  { Known~values~are~none~and~page. }
 \msg_new:nnnn { pdfannex } { unknown-toc }
   { Unknown~toc~level~'#1'. }
   {

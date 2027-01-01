@@ -186,6 +186,7 @@ frame
 bookmark
 list
 toc
+title
 nup
 margin
 footer-space
@@ -198,6 +199,10 @@ footer-space
 Do not expose low-level `pdfpages` configuration wholesale .
 
 A controlled escape hatch may be considered later.
+
+`title=page` puts a page with the heading of the annex before the PDF. This page
+MUST be the target of references, contents entries and the bookmark, and MUST NOT
+count as a page of the annex. The default `none` adds no page.
 
 ---
 

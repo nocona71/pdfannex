@@ -116,6 +116,9 @@ To call them "Appendix A", "Appendix B" and so on, add this to the preamble:
 \renewcommand{\theannex}{\Alph{annex}}
 ```
 
+`title=page` puts a page with the heading "Annex 1: Curriculum vitae" before the
+PDF, in the style of the other headings of the document.
+
 Annex pages are scaled to fit your sheet, keeping aspect ratio and orientation:
 smaller pages (A5 in an A4 document) are enlarged and larger ones are shrunk.
 The manual, [`doc/pdfannex-doc.tex`](doc/pdfannex-doc.tex), describes all

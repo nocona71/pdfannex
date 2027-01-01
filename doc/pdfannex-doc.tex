@@ -519,6 +519,17 @@ available, instead of showing a placeholder page (default false).
   \texttt{none} adds no entry. The bookmark gets the same level; without an
   entry it is at section level. An unknown level, or one that the class does not have, is an
   error.
+\item[\texttt{title}] \texttt{page} puts a page with the heading of the annex, for
+  example ``Annex 1: Lease'', before the PDF. References, contents entries
+  and the bookmark then lead to this page. It does not count as a page of the annex:
+  \verb|\annexpageref[1]{label}| is still the first page of the PDF. The heading
+  has the level given by \texttt{toc}, otherwise that of a chapter, or of a section in
+  classes without chapters. The default is \texttt{none}. To change the look for
+  annexes only, redefine \verb|\pdfannextitle|, which gets the text of the heading:
+\begin{verbatim}
+\renewcommand{\pdfannextitle}[1]{%
+  \vspace*{\fill}{\centering\Huge #1\par}\vspace*{\fill}}
+\end{verbatim}
 \item[\texttt{annex-name}, \texttt{heading}] Words used in bookmarks, list
   and contents entries (default \verb|\annexname|) and the list heading (default
   \verb|\listannexname|).
