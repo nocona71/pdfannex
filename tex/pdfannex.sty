@@ -554,10 +554,16 @@
       { \msg_warning:nnx { pdfannex } { placeholders } { \int_use:N \g__pdfannex_placeholders_int } }
   }
 
+% The second file comes from "pdfannex export", for copies of the project without
+% the hidden folder.
 \AtBeginDocument
   {
-    \file_if_exist:nT { .pdfannex/resolved.tex }
+    \file_if_exist:nTF { .pdfannex/resolved.tex }
       { \file_input:n { .pdfannex/resolved.tex } }
+      {
+        \file_if_exist:nT { annexes/pdfannex-resolved.tex }
+          { \file_input:n { annexes/pdfannex-resolved.tex } }
+      }
   }
 
 \cs_new_protected:Npn \__pdfannex_include:n #1

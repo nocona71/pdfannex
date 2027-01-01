@@ -75,6 +75,9 @@ commands:
             with status 3
   status    report whether locked sources changed upstream (read-only)
   verify    check lock, artifact store and resolution map locally
+  export    copy the locked PDFs of the document prepared last to a visible
+            folder, for example for Overleaf (usage: pdfannex export [folder],
+            default: annexes)
 
 options:
   --help, -h  print this and exit
@@ -552,6 +555,121 @@ local function status(jobname)
   return bad and 1 or 0
 end
 
+---------------------------------------------------------------- export
+local EXPORT_FOLDER = "annexes" -- pdfannex.sty looks here if there is no MAP
+local EXPORT_LIST = "pdfannex-resolved.tex"
+local EXPORT_HEADER = "% Written by pdfannex export. Do not edit.\n"
+
+-- The folder name ends up in TeX code, and Overleaf skips names with a dot.
+local function export_folder(name)
+  name = lib.normalize_path(name):gsub("/+$", "")
+  local valid = name ~= "" and not name:find("[^%w%._/-]") and not name:find("^[/-]")
+                and not ("/" .. name):find("/[%./]")
+  if not valid then
+    die("unsuitable folder '" .. name .. "': use a folder inside the project, with letters, "
+        .. "digits, '-', '_' and '.' only, and no leading dot")
+  end
+  return name
+end
+
+-- Readable, and safe in TeX and on every system: mock-1-<start of the hash>.pdf
+local function export_name(source, sha)
+  local uri = lib.normalize_source(source)
+  local path = uri:gsub("^pdfannex://", ""):gsub("[?#].*$", "")
+  local name = lib.pct_decode(path):gsub("%.[pP][dD][fF]$", ""):gsub("[^%w]+", "-")
+  name = name:sub(1, 60):gsub("^%-+", ""):gsub("%-+$", "")
+  return (name == "" and "annex" or name) .. "-" .. sha:sub(1, 12) .. ".pdf"
+end
+
+-- The entries of MAP, with the data of their PDFs. The map is untrusted: only
+-- PDFs of the store that the lock lists are accepted.
+local function locked_pdfs()
+  local map = lib.read_file(MAP)
+  if not map then die(MAP .. " is missing; run 'pdfannex prepare document.tex' first") end
+  local locked = {}
+  for _, entry in pairs(load_lock().sources) do locked[entry.sha256] = true end
+  local pdfs = {}
+  for line in map:gmatch("[^\r\n]+") do
+    local missing = line:match("^\\PdfAnnexProvideMissingArtifact{(%x+)}")
+    if missing then
+      die((lib.hex_decode(missing) or "a source") .. " is not available; "
+          .. "run 'pdfannex prepare document.tex' to try again")
+    end
+    local hex, path = line:match("^\\PdfAnnexProvideResolvedArtifact{(%x+)}{([^{}]+)}$")
+    local source = hex and lib.hex_decode(hex)
+    local sha = path and path:match("([0-9a-f]+)%.pdf$")
+    if not source or not sha or not locked[sha] or path ~= object_path(sha) then
+      die(MAP .. " does not match " .. LOCK .. "; run 'pdfannex prepare document.tex'")
+    end
+    local data = lib.read_file(path)
+    if not data or lib.sha256_hex(data) ~= sha then
+      die("the stored PDF of " .. source .. " is missing or damaged; "
+          .. "run 'pdfannex prepare document.tex'")
+    end
+    pdfs[#pdfs + 1] = { hex = hex, source = source, sha = sha, data = data }
+  end
+  if #pdfs == 0 then die("no locked PDFs to export; run 'pdfannex prepare document.tex' first") end
+  return pdfs
+end
+
+-- Files of pdfannex and its adapters that the other computer needs as well.
+-- A file in the project directory is uploaded with the project anyway.
+local function package_files(pdfs)
+  kpse.set_program_name("latex")
+  local names, seen, found = { "pdfannex.sty", "pdfannex-words.def" }, {}, {}
+  for _, pdf in ipairs(pdfs) do
+    local scheme = lib.source_scheme(lib.normalize_source(pdf.source))
+    if scheme and not seen[scheme] then
+      seen[scheme] = true
+      names[#names + 1] = "pdfannex-" .. scheme .. ".sty"
+    end
+  end
+  for _, name in ipairs(names) do
+    local path = kpse.find_file(name, "tex")
+    if path and not lib.exists(name) then found[#found + 1] = lib.normalize_path(path) end
+  end
+  return found
+end
+
+local function export(folder)
+  folder = export_folder(folder)
+  local list = folder .. "/" .. EXPORT_LIST
+  local pdfs = locked_pdfs()
+  local previous = lib.read_file(list)
+  if previous and previous:sub(1, #EXPORT_HEADER) ~= EXPORT_HEADER then
+    die(list .. " was not written by pdfannex; choose another folder")
+  end
+
+  local names, written, count = {}, {}, 0
+  local rows = { EXPORT_HEADER }
+  for _, pdf in ipairs(pdfs) do
+    local name = names[pdf.sha]
+    if not name then
+      name = export_name(pdf.source, pdf.sha)
+      names[pdf.sha], written[name], count = name, true, count + 1
+      write_project_file(folder .. "/" .. name, pdf.data)
+    end
+    rows[#rows + 1] = string.format("\\PdfAnnexProvideResolvedArtifact{%s}{%s/%s}\n",
+                                    pdf.hex, folder, name)
+  end
+  write_project_file(list, table.concat(rows))
+  -- Remove the files of the previous export that are no longer used.
+  for path in (previous or ""):gmatch("Artifact{%x+}{([^{}\n]+)}") do
+    local name = path:match("([%w-]+%-[0-9a-f]+%.pdf)$")
+    if name and path == folder .. "/" .. name and not written[name] then os.remove(path) end
+  end
+
+  print(string.format("pdfannex: copied %d PDF%s to %s/", count, count == 1 and "" or "s", folder))
+  if folder ~= EXPORT_FOLDER then
+    print("Add this line to the preamble, after \\usepackage{pdfannex}:\n  \\input{" .. list .. "}")
+  end
+  local files = package_files(pdfs)
+  if #files > 0 then
+    print("For Overleaf, upload your project and also these files:\n  " .. table.concat(files, "\n  "))
+  end
+  return 0
+end
+
 ---------------------------------------------------------------- main
 local cmd, doc = arg[1], arg[2]
 if cmd == "--version" then print("pdfannex " .. package_version()); os.exit(0) end
@@ -568,6 +686,10 @@ if cmd == "init" then
     print("pdfannex: next, run LaTeX, then 'pdfannex prepare document.tex'")
   end
   os.exit(0)
+end
+if cmd == "export" then
+  if arg[3] then die("too many arguments for export; give one folder") end
+  os.exit(export(doc or EXPORT_FOLDER))
 end
 if not doc then io.stderr:write(USAGE, "\n"); os.exit(1) end
 if not ({ prepare = 1, update = 1, status = 1, verify = 1 })[cmd] then

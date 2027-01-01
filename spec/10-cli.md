@@ -215,3 +215,26 @@ Check:
 Verification must not require upstream access.
 
 ---
+
+# Export
+
+```bash
+pdfannex export [folder]
+```
+
+Copies the PDFs named in the current resolution map to a visible folder inside
+the project, `annexes` by default, and writes `pdfannex-resolved.tex` there, a
+resolution map with the new paths. It is meant for places that drop hidden
+folders, such as Overleaf.
+
+- It MUST NOT contact resolvers.
+- It MUST copy only PDFs of the artifact store that the lock lists, after checking
+  their hashes, and change nothing if one is missing or damaged.
+- It MUST NOT overwrite a `pdfannex-resolved.tex` that it did not write, or delete
+  files that are not from an earlier export.
+
+`pdfannex.sty` reads `annexes/pdfannex-resolved.tex` only if
+`.pdfannex/resolved.tex` does not exist. Other folders need an `\input` line in the
+document.
+
+---

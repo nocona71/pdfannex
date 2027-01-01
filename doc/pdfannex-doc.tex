@@ -387,6 +387,7 @@ pdfannex prepare document.tex
 pdfannex status document.tex
 pdfannex update document.tex
 pdfannex verify document.tex
+pdfannex export
 \end{verbatim}
 
 \noindent
@@ -423,6 +424,11 @@ error, such as an invalid PDF, leaves the lock unchanged.
 \item[\texttt{pdfannex verify document.tex}]
 Checks the lock schema, artifact files and hashes, PDF plausibility, and
 generated resolution state locally. It does not contact resolvers or networks.
+
+\item[\texttt{pdfannex export}]
+Copies the locked PDFs to the folder \texttt{annexes}; see
+\hyperref[sec:overleaf]{Overleaf} below. \texttt{pdfannex export folder} uses
+another folder inside the project.
 \end{description}
 
 For the explicit CLI workflow, run \texttt{init} once in the project
@@ -468,6 +474,33 @@ executable on \texttt{PATH} named:
 The docstore example is a separate adapter and requires \texttt{curl} when it
 contacts its HTTP service. Locked rebuilds use the stored PDFs and do not need
 the resolver or curl.
+
+\subsection{Overleaf}
+\label{sec:overleaf}
+
+Overleaf leaves out folders whose names start with a dot when a project is
+uploaded, so the locked PDFs in \texttt{.pdfannex} are missing there. Build the
+document on your computer, then run in its directory:
+
+\begin{verbatim}
+pdfannex export
+\end{verbatim}
+
+\noindent
+This copies the PDFs of the document prepared last to \texttt{annexes}, with the
+file \texttt{pdfannex-resolved.tex}, which the package reads if there is no
+\texttt{.pdfannex/resolved.tex}. The document itself does not change. Upload the
+project with this folder, and the package files that the command lists. For
+another folder, the command prints an \verb|\input| line for the preamble.
+
+The command contacts no server and checks each PDF against the lock. If a PDF is
+missing or damaged, it changes nothing. After \texttt{pdfannex update}, run it again
+and upload the folder again; PDFs of an earlier export that are no longer used are
+deleted from the local folder.
+
+The PDFs themselves are uploaded, so everyone with access to the Overleaf project
+can read them. Do not upload passwords or access tokens; the build on Overleaf
+does not need them.
 
 \subsection{Security}
 

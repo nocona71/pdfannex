@@ -77,4 +77,5 @@ Add a new file whenever a design or process decision is made. Never silently cha
 | 0070 | [Standard contents lists](0070-standard-contents-lists.md) | accepted |
 | 0071 | [`update` keeps unavailable PDFs](0071-update-keeps-unavailable-pdfs.md) | accepted (partly supersedes 0062) |
 | 0072 | [Show the store as a treasure chest in the README comic](0072-treasure-chest-comic.md) | accepted (partly supersedes 0058) |
+| 0073 | [`export` copies locked PDFs to a visible folder](0073-export-visible-folder.md) | accepted |
 | 0074 | [Title page of an annex](0074-title-page.md) | accepted |

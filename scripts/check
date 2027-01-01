@@ -33,7 +33,7 @@ if [[ "$part" != filenames ]]; then
   # The slowest come first. The locked suites run with sources locked through
   # the CLI and the original PDFs deleted.
   tests=(
-    cli placeholders packaging pagination list_heading dod locked:dod geometry
+    cli placeholders export packaging pagination list_heading dod locked:dod geometry
     locked:list_heading locked:pagination classes locked:geometry nup locked:nup
     toc title conventions contents_lists pageref pages ref tds_installer devcontainer ctan_release_selection ctan_submission_preview
   )
