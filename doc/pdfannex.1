@@ -55,6 +55,13 @@ contact their services.
 .B verify document.tex
 Check the lock, local artifact store, and resolution map without contacting
 resolvers.
+.TP
+.BR export " [" \fIfolder\fR ]
+Copy the locked PDFs of the document prepared last to
+.IR folder ,
+by default
+.BR annexes ,
+for example to build the project on Overleaf. Does not contact resolvers.
 .SH OPTIONS
 .TP
 .B \-\-help, \-h
