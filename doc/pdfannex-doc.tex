@@ -552,13 +552,27 @@ available, instead of showing a placeholder page (default false).
   \texttt{none} adds no entry. The bookmark gets the same level; without an
   entry it is at section level. An unknown level, or one that the class does not have, is an
   error.
-\item[\texttt{title}] \texttt{page} puts a page with the heading of the annex, for
-  example ``Annex 1: Lease'', before the PDF. References, contents entries
-  and the bookmark then lead to this page. It does not count as a page of the annex:
-  \verb|\annexpageref[1]{label}| is still the first page of the PDF. The heading
-  has the level given by \texttt{toc}, otherwise that of a chapter, or of a section in
-  classes without chapters. The default is \texttt{none}. To change the look for
-  annexes only, redefine \verb|\pdfannextitle|, which gets the text of the heading:
+\item[\texttt{title}] Prints the heading of the annex, for example
+  ``Annex 1: Lease''. The default is \texttt{none}.
+
+  \texttt{first} puts it above the first page of the annex, \texttt{all} above every
+  page. The pages are scaled down to the space between the heading and the footer; a
+  longer title makes them smaller. With \texttt{first}, all pages of the annex get the
+  same size, and the space above the later ones stays empty. If \texttt{page-style}
+  prints a header, the heading goes below it. \texttt{page-style=empty} and small
+  page margins leave the most room for the PDF. \texttt{layout}, \texttt{margin} and
+  \texttt{footer-space} still reserve their space at the sides and at the bottom. If
+  less than a tenth of the sheet height is left, this is an error.
+
+  \texttt{page} puts the heading on a page of its own before the PDF, which keeps its
+  size. References, contents entries and the bookmark then lead to this page. It does
+  not count as a page of the annex: \verb|\annexpageref[1]{label}| is still the
+  first page of the PDF.
+
+  The heading has the level given by \texttt{toc}, otherwise that of a chapter, or of a
+  section in classes without chapters. To change the look for annexes only, redefine
+  \verb|\pdfannextitle|, which gets the text of the heading. With \texttt{first} and
+  \texttt{all}, space above it is removed. An example for \texttt{page}:
 \begin{verbatim}
 \renewcommand{\pdfannextitle}[1]{%
   \vspace*{\fill}{\centering\Huge #1\par}\vspace*{\fill}}

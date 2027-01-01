@@ -190,7 +190,7 @@ Text\includeannex{a3.pdf}{Lease}\includeannex[title=none]{a3.pdf}{Plan}"""))
         self.assertIn("placeholder", r.pages[2])
 
     def test_wrong_values(self):
-        for option, message in (("title=first", "Unknown title 'first'"),
+        for option, message in (("title=last", "Unknown title 'last'"),
                                 ("title", "requires a value")):
             with self.subTest(option=option):
                 log = self.compile(DOC % ("{article}", "", r"\includeannex[%s]{a3.pdf}{Lease}" % option),

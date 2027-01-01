@@ -114,7 +114,7 @@
       { { inherit } { } { continue } { } }
       { \msg_error:nnV { pdfannex } { unknown-pagination } \l__pdfannex_pagination_tl }
     \str_case:VnF \l__pdfannex_titlepage_tl
-      { { none } { } { page } { } }
+      { { none } { } { page } { } { first } { } { all } { } }
       {
         \msg_error:nnV { pdfannex } { unknown-title } \l__pdfannex_titlepage_tl
         \tl_set:Nn \l__pdfannex_titlepage_tl { none }
@@ -213,6 +213,7 @@
         {
           \bool_gset_true:N \g__pdfannex_first_bool
           \__pdfannex_title_page:
+          \__pdfannex_title_heading:
           \exp_args:NV \__pdfannex_include:n \l__pdfannex_file_tl
         }
       \bool_if:NT \l__pdfannex_placeholder_bool
@@ -586,11 +587,21 @@
 \cs_new:Npn \__pdfannex_layout_opts:
   {
     \bool_if:NT \l__pdfannex_frame_bool { frame = true , }
+    \bool_if:NTF \l__pdfannex_heading_bool
+      { \__pdfannex_layout_heading: }
+      {
+        \__pdfannex_if_custom:TF
+          { \__pdfannex_layout_custom: }
+          { \__pdfannex_layout_preset: }
+      }
+  }
+\prg_new_conditional:Npnn \__pdfannex_if_custom: { TF }
+  {
     \bool_lazy_and:nnTF
       { \dim_compare_p:nNn { \l__pdfannex_margin_dim } = { \c_zero_dim } }
       { \dim_compare_p:nNn { \l__pdfannex_footer_dim } = { \c_zero_dim } }
-      { \__pdfannex_layout_preset: }
-      { \__pdfannex_layout_custom: }
+      { \prg_return_false: }
+      { \prg_return_true: }
   }
 % margin/footer-space are relative to the host paper size and applied as a
 % uniform scale; the footer area is cleared by shifting the content up.
@@ -618,6 +629,191 @@
         { framed } { scale = 0.85 , frame = true }
       }
       { }
+  }
+
+% title=first and title=all: the heading is set in a box, and the annex pages are
+% scaled to the space between it and the footer. The space at the sides and at the
+% bottom is that of margin, footer-space or the layout.
+\bool_new:N \l__pdfannex_heading_bool
+\box_new:N \g__pdfannex_heading_box
+\dim_new:N \g__pdfannex_heading_dim
+\dim_new:N \l__pdfannex_top_dim
+\dim_new:N \l__pdfannex_bottom_dim
+\dim_new:N \l__pdfannex_side_dim
+\dim_new:N \g__pdfannex_foot_dim
+\cs_new_protected:Npn \__pdfannex_title_heading:
+  {
+    \bool_lazy_or:nnT
+      { \str_if_eq_p:Vn \l__pdfannex_titlepage_tl { first } }
+      { \str_if_eq_p:Vn \l__pdfannex_titlepage_tl { all } }
+      {
+        % Output the page before, which may have a heading of its own.
+        \clearpage
+        \__pdfannex_measure_style:
+        \__pdfannex_set_space:
+        \__pdfannex_set_heading:
+        \dim_set:Nn \l__pdfannex_top_dim
+          {
+            \g__pdfannex_heading_dim + \box_ht_plus_dp:N \g__pdfannex_heading_box + 4mm
+          }
+        \dim_compare:nNnTF
+          { \paperheight - \l__pdfannex_top_dim - \l__pdfannex_bottom_dim } > { 0.1 \paperheight }
+          { \bool_set_true:N \l__pdfannex_heading_bool }
+          {
+            \msg_error:nnx { pdfannex } { no-room-for-title } { \theannex }
+            \tl_set:Nn \l__pdfannex_titlepage_tl { none }
+          }
+      }
+  }
+% Start of the heading, from the top of the sheet, and space for the footer, from
+% the bottom. They depend on what the page style prints. Some packages put the
+% footer below the baseline, and with scrlayer even the style "empty" has boxes.
+% An empty head in memoir has a strut, so the test for an empty one is without.
+\cs_new_protected:Npn \__pdfannex_measure_style:
+  {
+    \dim_gset:Nn \g__pdfannex_heading_dim { 12mm }
+    \dim_gzero:N \g__pdfannex_foot_dim
+    \str_if_eq:VnF \l__pdfannex_pagestyle_tl { empty }
+      {
+        \group_begin:
+          \cs_if_exist_use:c { ps@ \l__pdfannex_pagestyle_tl }
+          \__pdfannex_measure:NN \@oddhead \@oddfoot
+          \legacy_if:nT { @twoside } { \__pdfannex_measure:NN \@evenhead \@evenfoot }
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \__pdfannex_if_prints:NT #1#2
+  {
+    \hbox_set:Nn \l_tmpa_box
+      {
+        \dim_set_eq:NN \hsize \textwidth
+        \cs_set_eq:NN \strut \scan_stop:
+        \box_clear:N \strutbox
+        #1
+      }
+    \dim_compare:nNnT { \box_ht_plus_dp:N \l_tmpa_box } > { \c_zero_dim } {#2}
+  }
+\cs_new_protected:Npn \__pdfannex_measure:NN #1#2
+  {
+    \__pdfannex_if_prints:NT #1
+      {
+        \dim_gset:Nn \g__pdfannex_heading_dim
+          { \dim_max:nn { \g__pdfannex_heading_dim } { \__pdfannex_text_top: } }
+      }
+    \__pdfannex_if_prints:NT #2
+      {
+        \hbox_set:Nn \l_tmpa_box { \dim_set_eq:NN \hsize \textwidth #2 }
+        \dim_gset:Nn \g__pdfannex_foot_dim
+          {
+            \dim_max:nn { \g__pdfannex_foot_dim }
+              {
+                \paperheight - \__pdfannex_text_top: - \textheight - \footskip
+                + \dim_compare:nNnTF { \box_ht:N \l_tmpa_box } > { \c_zero_dim }
+                    { \box_ht:N \l_tmpa_box } { \box_dp:N \l_tmpa_box }
+                + 3mm
+              }
+          }
+      }
+  }
+\cs_new:Npn \__pdfannex_text_top:
+  { ( 1in + \voffset + \topmargin + \headheight + \headsep ) }
+\cs_new_protected:Npn \__pdfannex_set_space:
+  {
+    \__pdfannex_if_custom:TF
+      {
+        \dim_set_eq:NN \l__pdfannex_side_dim \l__pdfannex_margin_dim
+        \dim_set:Nn \l__pdfannex_bottom_dim { \l__pdfannex_margin_dim + \l__pdfannex_footer_dim }
+        \dim_gset:Nn \g__pdfannex_heading_dim
+          { \dim_max:nn { \g__pdfannex_heading_dim } { \l__pdfannex_margin_dim } }
+      }
+      {
+        % The same space as in \__pdfannex_layout_preset:.
+        \str_case:VnF \l__pdfannex_layout_tl
+          {
+            { footer-safe }
+              {
+                \dim_set:Nn \l__pdfannex_side_dim { 0.05 \paperwidth }
+                \dim_set:Nn \l__pdfannex_bottom_dim { 0.05 \paperheight + 5mm }
+              }
+            { framed }
+              {
+                \dim_set:Nn \l__pdfannex_side_dim { 0.075 \paperwidth }
+                \dim_set:Nn \l__pdfannex_bottom_dim { 0.075 \paperheight }
+                \bool_set_true:N \l__pdfannex_frame_bool
+              }
+          }
+          {
+            \dim_zero:N \l__pdfannex_side_dim
+            \dim_zero:N \l__pdfannex_bottom_dim
+          }
+      }
+    \dim_set:Nn \l__pdfannex_bottom_dim
+      { \dim_max:nn { \l__pdfannex_bottom_dim } { \g__pdfannex_foot_dim } }
+  }
+\cs_new_protected:Npn \__pdfannex_set_heading:
+  {
+    \vbox_gset:Nn \g__pdfannex_heading_box
+      {
+        \dim_set_eq:NN \hsize \textwidth
+        \dim_set_eq:NN \columnwidth \textwidth
+        \@parboxrestore
+        \normalfont \normalsize \normalcolor
+        \__pdfannex_title_setup:
+        % No page style, link target or space above the heading.
+        \cs_set_eq:NN \thispagestyle \use_none:n
+        \cs_set_eq:NN \Hy@raisedlink \use_none:n
+        \cs_if_exist_use:N \LinkTargetOff
+        \cs_set_eq:NN \@vspacer \use_none:n
+        \cs_set_eq:NN \chapterheadstart \scan_stop:
+        \cs_set_eq:NN \chapterheadstartvskip \scan_stop:
+        \legacy_if_set_true:n { @nobreak }
+        \pdfannextitle
+          { \l__pdfannex_annexname_tl \c_space_tl \theannex :~\l__pdfannex_title_tl }
+        % A run-in heading waits for text.
+        \legacy_if:nT { @noskipsec } { \leavevmode }
+        \par
+        \prg_replicate:nn { 4 } { \tex_unskip:D \tex_unpenalty:D }
+      }
+    % The heading set these globally for the text after it.
+    \legacy_if_gset_false:n { @nobreak }
+    \tl_gset:Nx \@currentHref { pdfannex.\theannex }
+  }
+\cs_new:Npn \__pdfannex_layout_heading:
+  {
+    scale =
+      \fp_eval:n
+        {
+          min
+            (
+              \dim_ratio:nn { \paperwidth - 2 \l__pdfannex_side_dim } { \paperwidth } ,
+              \dim_ratio:nn
+                { \paperheight - \l__pdfannex_top_dim - \l__pdfannex_bottom_dim }
+                { \paperheight }
+            )
+        } ,
+    offset = 0pt~ \dim_eval:n { ( \l__pdfannex_bottom_dim - \l__pdfannex_top_dim ) / 2 }
+  }
+% Runs for each page of the annex that gets the heading; a placeholder page has none.
+% The left margin depends on the number of the page.
+\cs_new_protected:Npn \__pdfannex_put_heading:
+  {
+    \bool_if:NT \l__pdfannex_heading_bool
+      { \AddToHookNext { shipout / foreground } { \__pdfannex_print_heading: } }
+  }
+\cs_new_protected:Npn \__pdfannex_print_heading:
+  {
+    \put
+      (
+        \dim_eval:n
+          {
+            1in + \hoffset
+            + \bool_lazy_and:nnTF
+                { \legacy_if_p:n { @twoside } } { \int_if_even_p:n { \c@page } }
+                { \evensidemargin } { \oddsidemargin }
+          } ,
+        \dim_eval:n { - \g__pdfannex_heading_dim - \box_ht:N \g__pdfannex_heading_box }
+      )
+      { \box_use:N \g__pdfannex_heading_box }
   }
 
 % title=page: a page with the heading of the annex, which takes the place of the
@@ -686,7 +882,9 @@
         \bool_gset_false:N \g__pdfannex_first_bool
         \int_gzero:N \g__pdfannex_sheet_int
         \__pdfannex_first_page:
+        \str_if_eq:VnT \l__pdfannex_titlepage_tl { first } { \__pdfannex_put_heading: }
       }
+    \str_if_eq:VnT \l__pdfannex_titlepage_tl { all } { \__pdfannex_put_heading: }
     \int_gincr:N \g__pdfannex_sheet_int
     \tl_if_empty:NF \l__pdfannex_label_tl
       {
@@ -974,7 +1172,14 @@
   { Known~values~are~inherit~and~continue. }
 \msg_new:nnnn { pdfannex } { unknown-title }
   { Unknown~title~'#1'. }
-  { Known~values~are~none~and~page. }
+  { Known~values~are~none,~page,~first~and~all. }
+\msg_new:nnnn { pdfannex } { no-room-for-title }
+  { No~room~for~the~title~of~annex~#1. }
+  {
+    The~heading,~the~footer~and~the~space~set~with~margin~or~footer-space~leave~
+    less~than~a~tenth~of~the~page~for~the~PDF.~The~annex~is~included~without~a~
+    title.~Use~a~shorter~title~or~title=page.
+  }
 \msg_new:nnnn { pdfannex } { unknown-toc }
   { Unknown~toc~level~'#1'. }
   {
