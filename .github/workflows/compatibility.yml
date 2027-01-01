@@ -75,6 +75,7 @@ jobs:
             latexmk
             makecmds
             memoir
+            newfile
             pdflscape
             pdfpages
             polyglossia
