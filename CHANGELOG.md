@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.16.1...pdfannex-v0.17.0) (2027-01-01)
+
+
+### Features
+
+* export locked PDFs to a visible folder ([#127](https://github.com/nocona71/pdfannex/issues/127)) ([5dfd3f6](https://github.com/nocona71/pdfannex/commit/5dfd3f65eef6af8019a45a4664e192644ce6ed92))
+* put a title page before an annex ([#128](https://github.com/nocona71/pdfannex/issues/128)) ([42479dc](https://github.com/nocona71/pdfannex/commit/42479dc76203e11a5ec18ee70ae6d3f06604e49e))
+
 ## [0.16.1](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.16.0...pdfannex-v0.16.1) (2026-12-28)
 
 
