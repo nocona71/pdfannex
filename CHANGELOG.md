@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.17.0...pdfannex-v0.18.0) (2027-01-02)
+
+
+### Features
+
+* print the title above the pages of an annex ([#130](https://github.com/nocona71/pdfannex/issues/130)) ([325def0](https://github.com/nocona71/pdfannex/commit/325def0e55162e3ca2a4a27edcc8db41e7d22774))
+
 ## [0.17.0](https://github.com/nocona71/pdfannex/compare/pdfannex-v0.16.1...pdfannex-v0.17.0) (2027-01-01)
 
 
