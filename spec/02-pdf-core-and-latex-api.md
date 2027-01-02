@@ -204,6 +204,11 @@ A controlled escape hatch may be considered later.
 MUST be the target of references, contents entries and the bookmark, and MUST NOT
 count as a page of the annex. The default `none` adds no page.
 
+`title=first` prints the heading above the first page of the annex and `title=all`
+above every page. The pages of the annex are scaled uniformly and have one size.
+Header, heading, included page and footer MUST NOT overlap. Without room for the page,
+this is an error (decision 0075).
+
 ---
 
 # Global Configuration
